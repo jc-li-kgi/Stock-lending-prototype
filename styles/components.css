@@ -718,6 +718,10 @@
   background: var(--color-container-general-option-selected-blue);
 }
 .search-field--on-surface { background: var(--color-surface-white); }
+/* 點擊輸入時：藍色外框 1px（畫在框內，不改變高度） */
+.search-field:focus-within { outline: 1px solid var(--color-content-general-active); outline-offset: -1px; }
+.search-field__clear { flex-shrink: 0; display: flex; }
+.search-field input::-webkit-search-cancel-button { appearance: none; -webkit-appearance: none; } /* 用自己的清除 ⓧ */
 .search-field input {
   flex: 1;
   width: 0;     /* 不用 input 預設寬度（約 20 個字），由 flex 分配 */

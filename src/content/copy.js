@@ -355,6 +355,9 @@ export const COPY = {
   collateral: {
     title: '匯入擔保品',
     sortTitle: '選擇排序方式',
+    searchPlaceholder: '搜尋產品關鍵字或代碼',
+    cancelSearch: '取消搜尋',
+    emptySearch: '查無符合的股票',
     groups: {
       eligible: { title: '可借貸', empty: '目前沒有可借貸的標的' }, // empty：列表沒有標的時顯示在標題下方
       ratioOnly: {
