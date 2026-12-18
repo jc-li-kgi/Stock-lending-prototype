@@ -9,7 +9,7 @@ import {
   QtyStepper, Button, TotalBar, Sheet, SheetOptions, InfoDialog,
 } from '../../components/index.js';
 import { useStore, updateCollateralDraft, showToast } from '../../store.js';
-import { flowPosition, nextStep, prevStep, flowTitle, isFlow } from '../../flows/flows.js';
+import { flowPosition, nextStep, prevStep, flowTitle, exitFlow, isFlow } from '../../flows/flows.js';
 import { stockOf, perLotLoan, loanableOf, groupHoldings, HOLDING_SORTS } from '../../lib/calc.js';
 import { twd, num } from '../../lib/format.js';
 import { COPY } from '../../content/copy.js';
@@ -113,6 +113,7 @@ export function CollateralSelect({ query }) {
 
   return html`
     <${FlowPage}
+      onClose=${() => exitFlow()}
       title=${flowTitle(t.title)}
       step=${flowPosition(PATH)}
       onBack=${() => prevStep(PATH)}

@@ -3,7 +3,7 @@
 import { html, useState } from '../../lib/preact.js';
 import { FlowPage, SummaryCard, DetailRow, InfoDialog, PickerField, AmountField, FeeCard, Button } from '../../components/index.js';
 import { useStore, updateDraft } from '../../store.js';
-import { flowPosition, nextStep, prevStep, flowTitle, isFlow } from '../../flows/flows.js';
+import { flowPosition, nextStep, prevStep, flowTitle, exitFlow, isFlow } from '../../flows/flows.js';
 import {
   LOAN_RULES, LOAN_PURPOSES, loanBalance, remainingCredit, maintenanceRatio, loanRange, clampAmount, interestFor,
   withPendingCollateral,
@@ -35,6 +35,7 @@ export function LoanAmount() {
 
   return html`
     <${FlowPage}
+      onClose=${() => exitFlow()}
       title=${flowTitle(t.title)}
       step=${flowPosition(PATH)}
       onBack=${() => prevStep(PATH)}

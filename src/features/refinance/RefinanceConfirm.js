@@ -5,7 +5,7 @@ import { html, useEffect } from '../../lib/preact.js';
 import { FlowPage, SectionHeader, DetailCard, DetailRow, AmountHero, Button } from '../../components/index.js';
 import { useStore, refinance } from '../../store.js';
 import { navigate } from '../../router.js';
-import { flowPosition, nextStep, prevStep, flowTitle } from '../../flows/flows.js';
+import { flowPosition, nextStep, prevStep, flowTitle, exitFlow } from '../../flows/flows.js';
 import { refinancePlan, today } from '../../lib/calc.js';
 import { twd, rate, date } from '../../lib/format.js';
 import { COPY } from '../../content/copy.js';
@@ -38,6 +38,7 @@ export function RefinanceConfirm() {
 
   return html`
     <${FlowPage}
+      onClose=${() => exitFlow()}
       title=${flowTitle(t.title)}
       step=${flowPosition(PATH)}
       onBack=${() => prevStep(PATH)}

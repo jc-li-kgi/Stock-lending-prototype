@@ -10,6 +10,7 @@ export const COPY = {
 
   common: {
     notAvailable: '此功能未開放於本次測試',
+    productName: '股票借貸專區', // 專區、流程頁頁首（ProductHeader）
     next: '下一步',
     confirm: '確認',
     submit: '確認送出', // 所有確認資料頁的送出按鈕
@@ -395,9 +396,7 @@ export const COPY = {
   },
 
   zone: {
-    headerTitle: '股票借貸', // 往上滑、主視覺標題捲出畫面後，頁首顯示
-    heroTitle: '股票借貸，存股變現金',
-    heroDesc: '免賣股、股息照領，用途不受限，靈活運用長期持股，放大資產效益！',
+    heroTitle: '活用長期持股，存股變現金',
     tabs: [{ key: 'overview', label: '總覽' }, { key: 'simulate', label: '試算' }],
     remaining: '剩餘可借額度',
     ratio: '整戶維持率',
@@ -413,9 +412,12 @@ export const COPY = {
     introLoanable: '預估庫存可借貸',
     introDailyInterest: '預估每日利息',
     introNotice: '動用不受限，最快 1 小時撥款，隨借隨還',
-    picksTitle: '您的庫存精選擔保品',
-    pickLoanable: '庫存可借款',
-    borrowNow: '馬上借貸一筆',
+    introRate: '個人優惠利率',
+    introAction: { desc: '匯入擔保品與借款一次搞定', label: '馬上借一筆' },
+    holdingsTitle: '哪些庫存可擔保，用來提高可借款總額？',
+    searchPlaceholder: '搜尋產品關鍵字或代碼',
+    multiImport: '多筆匯入',
+    importLater: { desc: '想先提高額度，晚點再借款？', label: '匯入擔保品' },
     wan: '萬',
   },
 

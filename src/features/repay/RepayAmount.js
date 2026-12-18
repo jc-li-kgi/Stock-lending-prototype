@@ -5,7 +5,7 @@
 import { html, useState } from '../../lib/preact.js';
 import { FlowPage, SummaryCard, DetailRow, RadioGroup, AmountField, AmountHero, Button } from '../../components/index.js';
 import { useStore, updateRepayDraft } from '../../store.js';
-import { flowPosition, nextStep, prevStep, flowTitle } from '../../flows/flows.js';
+import { flowPosition, nextStep, prevStep, flowTitle, exitFlow } from '../../flows/flows.js';
 import { loanBalance, maintenanceRatio, isDueSoon, repayPlan, repayRange, clampAmount } from '../../lib/calc.js';
 import { twd, pct, num } from '../../lib/format.js';
 import { COPY } from '../../content/copy.js';
@@ -43,6 +43,7 @@ export function RepayAmount({ query }) {
 
   return html`
     <${FlowPage}
+      onClose=${() => exitFlow()}
       title=${flowTitle(t.title)}
       step=${flowPosition(PATH)}
       onBack=${() => prevStep(PATH)}

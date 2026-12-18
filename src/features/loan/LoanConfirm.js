@@ -4,7 +4,7 @@ import { html, useEffect } from '../../lib/preact.js';
 import { FlowPage, DetailCard, DetailRow, Button, AmountHero, CollapsibleCard } from '../../components/index.js';
 import { useStore, borrow, firstLoan } from '../../store.js';
 import { navigate } from '../../router.js';
-import { flowPosition, nextStep, prevStep, flowTitle, isFlow } from '../../flows/flows.js';
+import { flowPosition, nextStep, prevStep, flowTitle, exitFlow, isFlow } from '../../flows/flows.js';
 import { LOAN_RULES, interestFor, today, addMonths, stockOf } from '../../lib/calc.js';
 import { twd, rate, date } from '../../lib/format.js';
 import { COPY } from '../../content/copy.js';
@@ -36,6 +36,7 @@ export function LoanConfirm() {
 
   return html`
     <${FlowPage}
+      onClose=${() => exitFlow()}
       title=${flowTitle(t.title)}
       step=${flowPosition(PATH)}
       onBack=${() => prevStep(PATH)}
