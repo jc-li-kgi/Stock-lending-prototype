@@ -6,7 +6,7 @@ import {
   FlowPage, SummaryCard, Checkbox, SelectableItem, DetailRow, DetailPanel, ExpandButton, Button, TotalBar,
 } from '../../components/index.js';
 import { useStore, updateRefiDraft } from '../../store.js';
-import { flowPosition, nextStep, prevStep, flowTitle } from '../../flows/flows.js';
+import { flowPosition, nextStep, prevStep, flowTitle, exitFlow } from '../../flows/flows.js';
 import { LOAN_RULES, refinanceCandidates, refinanceDue, refinancePlan } from '../../lib/calc.js';
 import { twd, num, rate, date } from '../../lib/format.js';
 import { COPY } from '../../content/copy.js';
@@ -37,6 +37,7 @@ export function RefinanceSelect({ query }) {
 
   return html`
     <${FlowPage}
+      onClose=${() => exitFlow()}
       title=${flowTitle(t.title)}
       step=${flowPosition(PATH)}
       onBack=${() => prevStep(PATH)}

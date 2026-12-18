@@ -3,13 +3,15 @@
 //   匯入擔保品流程（collateralIn）帶 code：只顯示這一檔（明細 / 專區列表的「匯入」按鈕），預設 1 張
 //   首次借款（newAccountLoan）帶 code：點專區的精選擔保品進來，列出全部庫存、預先勾選該檔全部張數（與精選卡的可借款一致）
 //   首次借款（newAccountLoan）：「僅可用於提升維持率」不能勾選（還沒有借款，匯入無法提升維持率）
+//   搜尋（Figma 3682:164943）：按搜尋 icon → icon 換成「取消搜尋」、排序下方出現搜尋框（直接輸入）；
+//     依代碼或名稱篩選各群組（沒有符合的群組不顯示），搜尋中群組標題不顯示全選；取消搜尋清空關鍵字、保留已勾選
 import { html, useState } from '../../lib/preact.js';
 import {
-  FlowPage, AccountPicker, FilterPill, SearchIcon, CheckboxHeader, SelectableItem, StockName, SectionHeader, DetailRow,
+  FlowPage, AccountPicker, FilterPill, SearchIcon, SearchField, EmptyState, CheckboxHeader, SelectableItem, StockName, SectionHeader, DetailRow,
   QtyStepper, Button, TotalBar, Sheet, SheetOptions, InfoDialog,
 } from '../../components/index.js';
 import { useStore, updateCollateralDraft, showToast } from '../../store.js';
-import { flowPosition, nextStep, prevStep, flowTitle, isFlow } from '../../flows/flows.js';
+import { flowPosition, nextStep, prevStep, flowTitle, exitFlow, isFlow } from '../../flows/flows.js';
 import { stockOf, perLotLoan, loanableOf, groupHoldings, HOLDING_SORTS } from '../../lib/calc.js';
 import { twd, num } from '../../lib/format.js';
 import { COPY } from '../../content/copy.js';
@@ -35,7 +37,14 @@ export function CollateralSelect({ query }) {
   // 單檔模式：匯入擔保品流程從列表帶 code 進來（返回此頁時從草稿帶回）
   const singleCode = isFlow('collateralIn') ? query.code ?? draft.single : null;
   const single = importable.some((h) => h.code === singleCode) ? singleCode : null;
-  const only = (list) => (single ? list.filter((h) => h.code === single) : list);
+  const [searching, setSearching] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const match = (h) => !keyword || h.code.includes(keyword) || stockOf(h.code).name.includes(keyword);
+  const only = (list) => (single ? list.filter((h) => h.code === single) : list).filter(match);
+  const cancelSearch = () => {
+    setSearching(false);
+    setKeyword('');
+  };
 
   const [sort, setSort] = useState(draft.sort ?? HOLDING_SORTS[0].value);
   const [selected, setSelected] = useState(() => initialSelection(draft, query, importable));
@@ -46,7 +55,8 @@ export function CollateralSelect({ query }) {
   const sortDef = HOLDING_SORTS.find((s) => s.value === sort);
   const eligible = only([...groups.eligible].sort(sortDef.fn));
   const ratioOnly = only([...groups.ratioOnly].sort(sortDef.fn)); // 僅可提升維持率：可匯入，但不增加可借額度
-  const ineligible = single ? [] : groups.ineligible;
+  const ineligible = single ? [] : groups.ineligible.filter(match);
+  const noResult = keyword && eligible.length + ratioOnly.length + ineligible.length === 0;
   const items = Object.entries(selected).map(([code, lots]) => ({ code, lots }));
   const total = loanableOf(items);
   const notAvailable = () => showToast(COPY.common.notAvailable);
@@ -73,13 +83,13 @@ export function CollateralSelect({ query }) {
     nextStep(PATH);
   };
 
-  // 群組標題；給 list 時有全選勾選框（CheckboxHeader），list 是空的就不顯示勾選框。單檔匯入不顯示
+  // 群組標題；給 list 時有全選勾選框（CheckboxHeader），list 是空的或搜尋中不顯示勾選框。單檔匯入不顯示
   const groupHead = (key, count, { list, desc = t.groups[key].desc } = {}) => {
     if (single) return null;
     const title = `${t.groups[key].title} (${count})`;
     return html`
       <div class="coll-group__head">
-        ${list?.length
+        ${list?.length && !searching
           ? html`<${CheckboxHeader}
               title=${title}
               desc=${desc}
@@ -113,6 +123,7 @@ export function CollateralSelect({ query }) {
 
   return html`
     <${FlowPage}
+      onClose=${() => exitFlow()}
       title=${flowTitle(t.title)}
       step=${flowPosition(PATH)}
       onBack=${() => prevStep(PATH)}
@@ -142,14 +153,20 @@ export function CollateralSelect({ query }) {
             <${AccountPicker} account=${account} onClick=${notAvailable} />
             <div class="coll-toolbar__filters">
               <${FilterPill} label=${sortDef.label} onClick=${() => setSortOpen(true)} />
-              <button class="icon-btn" onClick=${notAvailable} aria-label="搜尋"><${SearchIcon} /></button>
+              ${searching
+                ? html`<${Button} variant="text" onClick=${cancelSearch}>${t.cancelSearch}<//>`
+                : html`<button class="icon-btn" onClick=${() => setSearching(true)} aria-label="搜尋"><${SearchIcon} /></button>`}
             </div>
+            ${searching &&
+            html`<${SearchField} onSurface autoFocus value=${keyword} onChange=${setKeyword} placeholder=${t.searchPlaceholder} />`}
           </div>
         `}
 
         <div class="coll-groups">
-          <!-- 可借貸 -->
-          ${(!single || eligible.length > 0) &&
+          ${noResult && html`<${EmptyState} text=${t.emptySearch} />`}
+
+          <!-- 可借貸（搜尋中沒有符合的就不顯示） -->
+          ${(single || keyword ? eligible.length > 0 : true) &&
           html`
           <section class="coll-group">
             ${groupHead('eligible', eligible.length, eligible.length ? { list: eligible } : { desc: t.groups.eligible.empty })}

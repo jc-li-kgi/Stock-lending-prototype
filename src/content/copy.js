@@ -10,6 +10,7 @@ export const COPY = {
 
   common: {
     notAvailable: '此功能未開放於本次測試',
+    productName: '股票借貸專區', // 專區、流程頁頁首（ProductHeader）
     next: '下一步',
     confirm: '確認',
     submit: '確認送出', // 所有確認資料頁的送出按鈕
@@ -22,45 +23,58 @@ export const COPY = {
 
   // 可借貸額度試算｜Figma 3131:188036（輸入）、2565:50221（選擇標的）、2631:58837（結果）
   simulate: {
-    intro: '根據你的擔保標的，幫你計算「可借貸額度」，以及「可能被追繳的跌幅」，讓你隨時安心借款',
+    intro: '試算可借額度與風險，借款更安心。',
+    modes: [
+      { key: 'holdings', label: '庫存試算' }, // 只能用有持有的庫存試算
+      { key: 'custom', label: '自選股票' },
+    ],
+    emptyTitle: '尚未選擇股票',
+    emptyDescHoldings: '選取庫存，計算潛在資金',
+    emptyDescCustom: '選取標的計算潛在資金',
+    emptyAction: '立即新增',
     itemLabel: (n) => `擔保品 ${n}`,
     remove: '移除',
     pickPlaceholder: '選擇擔保標的',
-    holdingHint: (price, lots) => (lots ? `收盤價 ${price}，庫存 ${lots} 張` : `收盤價 ${price}`),
+    holdingHint: (price, lots) => `收盤價 ${price}，持有 ${lots} 張`,
     lotsLabel: '擔保張數',
     lotsPlaceholder: '請輸入數字',
     lotUnit: '張',
-    customPick: '新增擔保品',
-    useHoldings: '使用庫存試算', // 帶入所有可借貸的庫存（覆蓋目前的擔保品）
+    addStock: '新增股票',
     noHoldings: '目前沒有可擔保的庫存',
     submit: '試算',
-    sheetTitle: '選擇可擔保標的',
+    sheetTitle: '選擇可擔保的股票',
     searchPlaceholder: '搜尋產品關鍵字或代碼',
+    selectAll: '全選',
+    pickConfirm: (n) => (n ? `確認（已選 ${n} 檔）` : '確認'),
     price: '收盤價',
     holding: '庫存',
     emptySearch: '查無符合的股票',
     // 結果頁
-    resultTitle: '可借貸額度試算',
+    resultTitle: '股票借貸試算',
     loanable: '預估可借款金額',
     loanableSheet: { title: '預估可借款金額', body: '預估可借款金額 = Σ 擔保張數 × 每張市值 × 可借貸成數，依今日收盤價計算，僅供參考。' },
     currencyName: '台幣',
     maxTerm: '最長借款期限',
     maxTermValue: (m) => `${m} 個月`,
-    dailyInterest: '預估每日利息',
-    dailyInterestSheet: { title: '預估每日利息', body: '預估每日利息 = 預估可借款金額 × 參考年利率 2.8% ÷ 365。' },
-    riskTitle: '追繳風險評估',
-    initialRatio: '初始借款維持率',
+    maxTermNote: (n) => `(到期可展延 ${n} 次)`,
+    rate: '個人參考利率',
+    rateSheet: { title: '個人參考利率', body: '依你的往來狀況提供的參考年利率，實際利率以申請時為準。' },
+    ratioTitle: '維持率評估',
+    ratioSheet: (call) => [
+      '維持率＝擔保品市值 ÷ 借款金額',
+      `維持率低於 ${call}% 時，需補足擔保品或提前償還部分借款；可承受市值跌幅代表距離 ${call}% 維持率還有多少下跌空間`,
+      `若維持率低於 ${call}%，須於 2 天內補足差額，否則擔保品可能被強制賣出`,
+    ],
+    initialRatio: '初始維持率',
     callDrop: '可承受市值跌幅',
-    callRepay: '若追繳，需還款至少',
-    chartX: '市值(％)',
-    chartCall: (call, recover) => [`維持率低於 ${call}% 將被追繳，`, `需於兩日內補款至 ${recover}% 以解除。`],
-    tipDrop: (d) => `市值下降 ${d}%`,
-    tipRatio: (r) => `維持率 ${r}%`,
-    riskNote: '拖曳圓點，可查看市值下跌時的維持率。本試算以最高可借額度計算，實際借款金額越低，維持率越高。',
+    callRepay: '追繳時需補金額',
     itemsTitle: '預期匯入擔保品',
+    transferDesc: '此庫存需匯撥至借貸戶帳號，',
+    transfer: '立即匯撥',
     shortageNote: '庫存不足的標的，可以從其他券商匯撥到凱基，或下單買進後再匯入擔保品',
     note: '以上借款金額與收費，依實際申請計算為準',
-    borrow: '立即借貸',
+    borrow: '申請借款',
+    again: '重新試算',
   },
 
   // 認識股票借貸（介紹頁）｜Figma 1804:138177
@@ -354,6 +368,9 @@ export const COPY = {
   collateral: {
     title: '匯入擔保品',
     sortTitle: '選擇排序方式',
+    searchPlaceholder: '搜尋產品關鍵字或代碼',
+    cancelSearch: '取消搜尋',
+    emptySearch: '查無符合的股票',
     groups: {
       eligible: { title: '可借貸', empty: '目前沒有可借貸的標的' }, // empty：列表沒有標的時顯示在標題下方
       ratioOnly: {
@@ -395,9 +412,7 @@ export const COPY = {
   },
 
   zone: {
-    headerTitle: '股票借貸', // 往上滑、主視覺標題捲出畫面後，頁首顯示
-    heroTitle: '股票借貸，存股變現金',
-    heroDesc: '免賣股、股息照領，用途不受限，靈活運用長期持股，放大資產效益！',
+    heroTitle: '活用長期持股，存股變現金',
     tabs: [{ key: 'overview', label: '總覽' }, { key: 'simulate', label: '試算' }],
     remaining: '剩餘可借額度',
     ratio: '整戶維持率',
@@ -413,9 +428,12 @@ export const COPY = {
     introLoanable: '預估庫存可借貸',
     introDailyInterest: '預估每日利息',
     introNotice: '動用不受限，最快 1 小時撥款，隨借隨還',
-    picksTitle: '您的庫存精選擔保品',
-    pickLoanable: '庫存可借款',
-    borrowNow: '馬上借貸一筆',
+    introRate: '個人優惠利率',
+    introAction: { desc: '匯入擔保品與借款一次搞定', label: '馬上借一筆' },
+    holdingsTitle: '哪些庫存可擔保，用來提高可借款總額？',
+    searchPlaceholder: '搜尋產品關鍵字或代碼',
+    multiImport: '多筆匯入',
+    importLater: { desc: '想先提高額度，晚點再借款？', label: '匯入擔保品' },
     wan: '萬',
   },
 

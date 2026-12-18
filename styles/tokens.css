@@ -54,6 +54,7 @@
   /* ---------- 版面 ---------- */
   --app-max-width: 430px;      /* 桌機預覽時置中的手機寬度 */
   --bottom-nav-height: 73px;   /* 底部導覽高度（不含安全區） */
+  --product-header-h: calc(var(--spacing-12) * 2 + var(--spacing-24)); /* ProductHeader 高度（上下內距 12 + icon 24），頁籤 / 步驟條固定的位置 */
 }
 
 /* 電腦版（>768px）：Body / Subtitle 的 icon 放大 */

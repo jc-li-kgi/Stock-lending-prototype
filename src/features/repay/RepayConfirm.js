@@ -3,7 +3,7 @@ import { html, useEffect } from '../../lib/preact.js';
 import { FlowPage, DetailCard, DetailRow, Button, AmountHero } from '../../components/index.js';
 import { useStore, repay } from '../../store.js';
 import { navigate } from '../../router.js';
-import { flowPosition, nextStep, prevStep, flowTitle } from '../../flows/flows.js';
+import { flowPosition, nextStep, prevStep, flowTitle, exitFlow } from '../../flows/flows.js';
 import { repayPlan, today } from '../../lib/calc.js';
 import { twd, date } from '../../lib/format.js';
 import { COPY } from '../../content/copy.js';
@@ -33,6 +33,7 @@ export function RepayConfirm() {
 
   return html`
     <${FlowPage}
+      onClose=${() => exitFlow()}
       title=${flowTitle(t.title)}
       step=${flowPosition(PATH)}
       onBack=${() => prevStep(PATH)}

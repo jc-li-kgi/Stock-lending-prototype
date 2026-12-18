@@ -1,16 +1,19 @@
-// 入口二：股票借貸專區
-// 證券主頁 › 快捷功能「股票借貸」→ 股票借貸專區（返回回到主頁）；或 帳務 › 授信管理 ›「前往專區」
-//   尚未借款（account.opened = false）→ 專區初始頁：可借額度試算 + 庫存精選擔保品 + 馬上借貸一筆
+// 入口二：股票借貸專區｜Figma 3630:71549（借貸專區＿未借貸）
+// 證券主頁 › 快捷功能「股票借貸」→ 股票借貸專區（返回、關閉都回到主頁）；或 帳務 › 授信管理 ›「前往專區」
+//   頁首（返回＋股票借貸專區＋關閉）與總覽 / 試算頁籤往上滑時固定在頂端；頁面標題「活用長期持股…」跟著內容捲走
+//   尚未借款（account.opened = false）→ 專區初始頁：方案卡（馬上借一筆）＋ 可擔保的庫存列表（匯入）
 //   已借款                          → 專區總覽：摘要卡 + 快捷功能 + 尚可匯入擔保品
-import { html, useState, useEffect, useRef } from '../lib/preact.js';
+import { html, useState, useEffect } from '../lib/preact.js';
 import {
-  Icon, SegmentedTabs, SectionHeader, Carousel, StockPickCard, Button, BottomActions,
+  Icon, SegmentedTabs, SectionHeader, SearchField, InlineAction, Button, BottomActions, ProductHeader, useStuck,
 } from '../components/index.js';
 import { useStore, showToast, markIntroShown } from '../store.js';
 import { navigate } from '../router.js';
 import { startFlow } from '../flows/flows.js';
-import { groupHoldings, importablePotential, perLotLoan, stockOf, dailyInterest } from '../lib/calc.js';
-import { twd, wan, num, dateTime } from '../lib/format.js';
+import { groupHoldings, importablePotential, stockOf } from '../lib/calc.js';
+
+const stockName = (code) => stockOf(code).name;
+import { twd, dateTime } from '../lib/format.js';
 import { COPY } from '../content/copy.js';
 import { LendingSummaryCard } from '../features/hub/LendingSummaryCard.js';
 import { LoanIntroCard } from '../features/hub/LoanIntroCard.js';
@@ -21,9 +24,6 @@ import { IntroSheet } from '../features/intro/IntroSheet.js';
 import { SimulateForm, simItems, canSimulate } from '../features/simulate/SimulateForm.js';
 import { HoldingsTable } from '../features/collateral/HoldingsTable.js';
 
-// 庫存精選擔保品：取可借金額最高的前幾檔
-const PICKS_COUNT = 3;
-
 export function LendingZoneShell({ query }) {
   const account = useStore((s) => s.account);
   const simDraft = useStore((s) => s.simDraft);
@@ -32,7 +32,6 @@ export function LendingZoneShell({ query }) {
   const [tab, setTab] = useState(query.tab === 'simulate' ? 'simulate' : 'overview');
   const notAvailable = () => showToast(COPY.common.notAvailable);
   const simulating = tab === 'simulate';
-  const showActions = simulating || !account.opened;
 
   // 介紹頁：未借款第一次進專區自動從底部開啟；右上「產品說明」也可以打開
   const introShown = useStore((s) => s.introShown);
@@ -44,41 +43,25 @@ export function LendingZoneShell({ query }) {
     }
   }, []);
 
-  // 頁首固定在頂端；主視覺標題捲出畫面後，頁首中間顯示「股票借貸」
-  const heroRef = useRef();
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting), { rootMargin: '-48px 0px 0px 0px' });
-    if (heroRef.current) io.observe(heroRef.current);
-    return () => io.disconnect();
-  }, []);
+  // 頁籤捲到頁首下方、固定住時才顯示陰影（頁面標題還在畫面上時不顯示）
+  const [tabsRef, stuck] = useStuck();
 
   return html`
-    <div class=${'page zone-page' + (showActions ? ' zone-page--with-actions' : '')}>
-      <header class="zone-header">
-        <button class="icon-btn page-header__slot" onClick=${() => navigate('/home')} aria-label="返回">
-          <${Icon} name="chevron-back.svg" />
-        </button>
-        <p class=${'zone-header__title t-subtitle-bold c-primary' + (scrolled ? ' zone-header__title--show' : '')} aria-hidden=${!scrolled}>${t.headerTitle}</p>
+    <div class=${'page zone-page' + (simulating ? ' zone-page--with-actions' : '')}>
+      <${ProductHeader} onBack=${() => navigate('/home')} onClose=${() => navigate('/home')} />
+
+      <div class="zone-title">
+        <span class="page-header__slot" aria-hidden="true"></span>
+        <h1 class="t-subtitle-bold c-primary">${t.heroTitle}</h1>
         <button class="icon-btn page-header__slot" onClick=${() => setIntroOpen(true)} aria-label="產品說明">
           <${Icon} name="book-info.svg" />
         </button>
-      </header>
+      </div>
+      <div class=${'zone-tabs' + (stuck ? ' zone-tabs--stuck' : '')} ref=${tabsRef}>
+        <${SegmentedTabs} tabs=${t.tabs} active=${tab} onChange=${setTab} />
+      </div>
 
       <div class="zone-content">
-        <div class="zone-top">
-          <section class="zone-hero">
-            <div class="zone-hero__text">
-              <h1 class="t-title c-primary" ref=${heroRef}>${t.heroTitle}</h1>
-              <p class="t-body-regular c-secondary">${t.heroDesc}</p>
-            </div>
-            <img class="zone-hero__image" src="assets/illustrations/lending-hero.png" width="80" height="80" alt="" />
-          </section>
-          <div class="zone-tabs">
-            <${SegmentedTabs} tabs=${t.tabs} active=${tab} onChange=${setTab} />
-          </div>
-        </div>
-
         ${simulating
           ? html`<${SimulateForm} />`
           : account.opened
@@ -90,13 +73,6 @@ export function LendingZoneShell({ query }) {
       html`
         <${BottomActions}>
           <${Button} disabled=${!canSimulate(simItems(simDraft))} onClick=${() => navigate('/simulate/result')}>${COPY.simulate.submit}<//>
-        <//>
-      `}
-      ${!simulating &&
-      !account.opened &&
-      html`
-        <${BottomActions}>
-          <${Button} onClick=${() => startFlow('newAccountLoan')}>${t.borrowNow}<//>
         <//>
       `}
       <${IntroSheet}
@@ -138,36 +114,29 @@ function ZoneOverview({ account }) {
 /** 尚未借款：專區初始頁 */
 function ZoneIntro({ account }) {
   const t = COPY.zone;
-  const picks = [...groupHoldings(account).eligible]
-    .map((h) => ({ ...h, loanable: h.lots * perLotLoan(h.code) }))
-    .sort((a, b) => b.loanable - a.loanable)
-    .slice(0, PICKS_COUNT);
-
+  const notAvailable = () => showToast(COPY.common.notAvailable);
+  const [keyword, setKeyword] = useState('');
   return html`
     <div class="zone-intro">
-      <${LoanIntroCard} />
+      <${LoanIntroCard} variant="zone" />
     </div>
 
-    <section class="zone-picks">
-      <div class="zone-section-head">
-        <${SectionHeader} title=${t.picksTitle} />
+    <section class="zone-holdings">
+      <div class="zone-holdings__head">
+        <${SectionHeader} title=${t.holdingsTitle} />
+        <div class="zone-holdings__search">
+          <${SearchField} onSurface value=${keyword} onChange=${setKeyword} placeholder=${t.searchPlaceholder} />
+          <${Button} variant="text" onClick=${notAvailable}>${t.multiImport}<//>
+        </div>
       </div>
-      <${Carousel} label=${t.picksTitle}>
-        ${picks.map(
-          (p) => html`
-            <${StockPickCard}
-              name=${stockOf(p.code).name}
-              code=${p.code}
-              onClick=${() => startFlow('newAccountLoan', { query: { code: p.code } })}
-              stats=${[
-                { label: t.pickLoanable, value: wan(p.loanable), unit: t.wan, highlight: true },
-                { label: t.introDailyInterest, value: num(dailyInterest(p.loanable)), unit: 'TWD' },
-              ]}
-            />
-          `
-        )}
-      <//>
+      <!-- 還沒借款：匯入 = 首次借款流程，預先勾選該檔全部張數 -->
+      <${HoldingsTable}
+        holdings=${groupHoldings(account).eligible.filter((h) => !keyword || h.code.includes(keyword) || stockName(h.code).includes(keyword))}
+        onImport=${(code) => startFlow('newAccountLoan', { query: { code } })}
+      />
+      <div class="zone-holdings__later">
+        <${InlineAction} desc=${t.importLater.desc} label=${t.importLater.label} onClick=${notAvailable} />
+      </div>
     </section>
-
   `;
 }

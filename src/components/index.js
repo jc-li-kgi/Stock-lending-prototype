@@ -34,6 +34,7 @@ export { Checkbox } from './ui/Checkbox.js';
 export { FilterPill } from './ui/FilterPill.js';
 export { Tag } from './ui/Tag.js';
 export { SearchIcon } from './ui/SearchIcon.js';
+export { InlineAction } from './ui/InlineAction.js';
 
 // form：表單
 export { PickerField } from './form/PickerField.js';
@@ -47,6 +48,7 @@ export { SearchField } from './form/SearchField.js';
 // layout：頁面結構
 export { FlowPage } from './layout/FlowPage.js';
 export { PageHeader } from './layout/PageHeader.js';
+export { ProductHeader, useStuck } from './layout/ProductHeader.js';
 export { StepBar } from './layout/StepBar.js';
 export { BottomNav } from './layout/BottomNav.js';
 export { TextTabs } from './layout/TextTabs.js';

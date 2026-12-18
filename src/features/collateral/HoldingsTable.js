@@ -20,8 +20,11 @@ const ALIGN = ['left', 'right', 'right']; // 張數靠右，與表頭右緣對�
 
 /**
  * <HoldingsTable holdings=${eligibleHoldings} limit=${4} />
+ *   onImport(code)  匯入按鈕改走別的流程（預設 collateralIn；尚未借款的專區走 newAccountLoan）
  */
-export function HoldingsTable({ holdings, limit, emptyText = COPY.holdings.empty }) {
+const importIn = (code) => startFlow('collateralIn', { query: { code } });
+
+export function HoldingsTable({ holdings, limit, emptyText = COPY.holdings.empty, onImport = importIn }) {
   const t = COPY.holdings;
   const tc = COPY.collateral;
   const [sort, setSort] = useState(null);
@@ -69,7 +72,7 @@ export function HoldingsTable({ holdings, limit, emptyText = COPY.holdings.empty
             `}
             footer=${importable &&
             html`
-              <${Button} variant="capsule" class="btn-capsule--sm" onClick=${() => startFlow('collateralIn', { query: { code: h.code } })}>
+              <${Button} variant="capsule" class="btn-capsule--sm" onClick=${() => onImport(h.code)}>
                 ${t.importBtn}
               <//>
             `}

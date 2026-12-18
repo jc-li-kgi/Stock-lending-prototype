@@ -19,10 +19,23 @@
 .sticky-head { position: sticky; top: 0; z-index: 15; background: inherit; }
 /* 往上滑、頁首固定在頂端時：淺陰影（Guideline：Light）；.is-scrolled 由 app.js 加在 <html> */
 .is-scrolled .page > .page-header,
-.is-scrolled .sticky-head,
-.is-scrolled .zone-header { box-shadow: var(--shadow-light); }
+.is-scrolled .sticky-head { box-shadow: var(--shadow-light); } /* 專區的陰影在頁籤（.zone-tabs--stuck） */
 .page-header__title { flex: 1; text-align: center; }
 .page-header__slot { width: 24px; height: 24px; flex-shrink: 0; }
+
+/* ---------- ProductHeader：返回 / 股票借貸專區 / 關閉（專區、流程頁） ---------- */
+/* 往上滑時固定在頂端；陰影只加在下方固定住的頁籤 / 步驟條（.is-stuck） */
+.product-header {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-16);
+  padding: var(--spacing-12) var(--spacing-16);
+  background: inherit;
+}
+.product-header__title { flex: 1; text-align: center; }
 
 /* ---------- StepBar：第 N 步 / 共 M 步 ---------- */
 .step-bar {
@@ -276,7 +289,8 @@
   gap: var(--spacing-8);
   padding: var(--spacing-32) var(--spacing-16) var(--spacing-8);
 }
-.sheet--full-height { height: 90vh; } /* 搜尋類：固定高度，不隨結果數量變矮 */
+.sheet--full-height { height: 90vh; display: flex; flex-direction: column; } /* 搜尋類：固定高度，不隨結果數量變矮 */
+.sheet--full-height > * { flex-shrink: 0; }
 .sheet__title { flex: 1; }
 .sheet__content { padding: var(--spacing-8) var(--spacing-16) 0; }
 .sheet__options { display: flex; flex-direction: column; }
@@ -705,6 +719,10 @@
   background: var(--color-container-general-option-selected-blue);
 }
 .search-field--on-surface { background: var(--color-surface-white); }
+/* 點擊輸入時：藍色外框 1px（畫在框內，不改變高度） */
+.search-field:focus-within { outline: 1px solid var(--color-content-general-active); outline-offset: -1px; }
+.search-field__clear { flex-shrink: 0; display: flex; }
+.search-field input::-webkit-search-cancel-button { appearance: none; -webkit-appearance: none; } /* 用自己的清除 ⓧ */
 .search-field input {
   flex: 1;
   width: 0;     /* 不用 input 預設寬度（約 20 個字），由 flex 分配 */
@@ -737,7 +755,13 @@
 @keyframes push-up { from { max-height: 0; opacity: 0; } to { max-height: 90vh; opacity: 1; } }
 
 /* ---------- FlowPage 流程頁（流程申請：頁首→內容 24、區塊 24、內容→按鈕 32） ---------- */
-.flow-page { display: flex; flex-direction: column; gap: var(--spacing-24); }
+.flow-page { display: flex; flex-direction: column; }
+/* 頁面大標題（申請借款等）：跟著內容捲走；標題→步驟條 24 */
+.flow-page__title { margin: 0 0 var(--spacing-24); padding: 0 var(--spacing-16); text-align: center; }
+/* 步驟條：捲到頁首下方時固定，固定住才顯示淺陰影；步驟條→內容 24 */
+.flow-page__step { position: sticky; top: var(--product-header-h); z-index: 14; background: inherit; }
+.flow-page__step.is-stuck { box-shadow: var(--shadow-light); }
+.flow-page__body { margin-top: var(--spacing-24); }
 .flow-page__body { flex: 1; display: flex; flex-direction: column; } /* 內容→按鈕 32 由 BottomActions 負責 */
 .flow-page__content { display: flex; flex-direction: column; gap: var(--spacing-24); }
 
@@ -795,6 +819,10 @@
 .stat__value { display: flex; align-items: baseline; justify-content: center; gap: var(--spacing-4); color: var(--color-content-general-primary); }
 .stat--highlight .stat__value { color: var(--color-content-semantic-warning); } /* Guideline：Content/Semantic/Warning */
 
+/* ---------- InlineAction 說明文字＋文字按鈕（Figma：Text button/Inline with description） ---------- */
+.inline-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spacing-8); }
+.inline-action--left { justify-content: flex-start; gap: 0; } /* Figma：說明文字的逗號後直接接文字按鈕 */
+
 /* ---------- NoticeBar 提示條（Guideline：Surface/Yellow） ---------- */
 .notice-bar {
   padding: var(--spacing-8);
@@ -844,6 +872,7 @@
 
 /* ---------- LoanIntroCard 方案卡（features/hub，專區與帳務共用；資訊瀏覽 卡片 16×16） ---------- */
 .loan-intro-card { display: flex; flex-direction: column; gap: var(--spacing-12); padding: var(--spacing-16); }
+.loan-intro-card__body { display: flex; flex-direction: column; gap: var(--spacing-16); } /* 專區版：數據→文字按鈕 16（Figma） */
 
 /* ---------- ServiceCardList 服務卡片清單（Figma：Service Card - Onboarding） ---------- */
 .service-list { display: flex; flex-direction: column; }

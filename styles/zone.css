@@ -5,30 +5,22 @@
   padding-bottom: calc(var(--spacing-40) + env(safe-area-inset-bottom)); /* Level 1：資訊瀏覽 頁尾 40 */
 }
 
-.zone-header {
-  position: sticky; /* 往上滑時固定在頂端 */
-  top: 0;
-  z-index: 15;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-16);
-  padding: var(--spacing-12) var(--spacing-16);
+
+/* 頁面標題（跟著內容捲走）：左邊空位與右邊產品說明 icon 同寬，標題置中 */
+.zone-title { display: flex; align-items: center; gap: var(--spacing-8); padding: 0 var(--spacing-16); margin-bottom: var(--spacing-24); }
+.zone-title h1 { flex: 1; margin: 0; text-align: center; }
+
+/* 總覽 / 試算頁籤：捲到頁首下方時固定（top = 頁首高度 --product-header-h） */
+.zone-tabs {
+  position: sticky;
+  top: var(--product-header-h);
+  z-index: 14;
+  padding: 0 var(--spacing-16) var(--spacing-8);
   background: inherit;
 }
-/* 主視覺標題捲出畫面後才顯示 */
-.zone-header__title { flex: 1; text-align: center; opacity: 0; transition: opacity 0.2s ease; }
-.zone-header__title--show { opacity: 1; }
+.zone-tabs--stuck { box-shadow: var(--shadow-light); } /* 固定住時：淺陰影（Guideline：Light） */
 
-.zone-content { flex: 1; display: flex; flex-direction: column; gap: var(--spacing-32); } /* Level 2：資訊瀏覽 區塊間距 32 */
-
-/* 主視覺 + 頁籤 */
-.zone-top { display: flex; flex-direction: column; gap: var(--spacing-24); }
-.zone-top + * { margin-top: calc(var(--spacing-20) - var(--spacing-32)); } /* 頁籤與下方內容 20（Guideline：Tab 間距） */
-.zone-hero { display: flex; align-items: flex-start; gap: var(--spacing-8); padding: 0 var(--spacing-16); }
-.zone-hero__text { flex: 1; display: flex; flex-direction: column; gap: var(--spacing-8); } /* Level 3：Title 配 Subtitle 8 */
-.zone-hero__text h1 { margin: 0; }
-.zone-hero__image { flex-shrink: 0; }
-.zone-tabs { padding: 0 var(--spacing-16); }
+.zone-content { flex: 1; display: flex; flex-direction: column; gap: var(--spacing-32); margin-top: var(--spacing-12); } /* 頁籤與內容 20 = 頁籤下內距 8 + 12；區塊間距 32（資訊瀏覽） */
 
 .zone-section-head { padding: 0 var(--spacing-16); }
 
@@ -44,10 +36,15 @@
 /* 尚可匯入擔保品 */
 .zone-importable { display: flex; flex-direction: column; gap: var(--spacing-12); }
 
-/* ---------- 尚未借款：初始頁 ---------- */
+/* ---------- 尚未借款：初始頁｜Figma 3630:71549 ---------- */
 .zone-intro { padding: 0 var(--spacing-16); }
 
-.zone-picks { display: flex; flex-direction: column; gap: var(--spacing-12); } /* Level 3：標題與內容 12 */
+/* 哪些庫存可擔保：標題 → 搜尋 12、搜尋 → 列表 16、列表 → 「匯入擔保品」32 */
+.zone-holdings { display: flex; flex-direction: column; gap: var(--spacing-16); } /* 列表自帶左右 16 */
+.zone-holdings__head { display: flex; flex-direction: column; gap: var(--spacing-12); padding: 0 var(--spacing-16); }
+.zone-holdings__search { display: flex; align-items: center; gap: var(--spacing-16); }
+.zone-holdings__search .search-field { flex: 1; min-width: 0; }
+.zone-holdings__later { margin-top: calc(var(--spacing-32) - var(--spacing-16)); padding: 0 var(--spacing-16); }
 
-/* 馬上借貸一筆：頁面最底端。margin-top: auto 推到底，gap 32 保底（Guideline：內容→按鈕 32） */
+/* 試算頁籤：底部按鈕（BottomActions）負責頁尾 */
 .zone-page--with-actions { padding-bottom: 0; } /* 頁尾 40 由 BottomActions 負責 */
