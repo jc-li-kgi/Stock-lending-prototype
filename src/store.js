@@ -3,7 +3,7 @@
 import { useReducer, useEffect } from './lib/preact.js';
 import { LOAN_RULES, LOAN_PENDING, addMonths, today, repayPlan, refinancePlan } from './lib/calc.js';
 
-const KEY = 'lending-proto-state-v5'; // 資料結構改版時遞增，避免讀到舊格式
+const KEY = 'lending-proto-state-v6'; // 資料結構改版時遞增，避免讀到舊格式
 const CARRY_KEY = 'lending-proto-carry-v1'; // 任務三 → 任務四～七連動的資料（見 scenarios/carry.js），換任務不會清掉
 const listeners = new Set();
 
