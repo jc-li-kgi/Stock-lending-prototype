@@ -96,7 +96,7 @@
 - 專區頁首（`ProductHeader`，流程頁也用同一個，Figma 頁首標題 Body-R 與「頁首標題 subtitle-bold」不同，以 Figma 為準）：返回＋「股票借貸專區」（Body-R）＋關閉（返回、關閉都回 `/home`）；下一列頁面標題「活用長期持股，存股變現金」（Subtitle-B，右側產品說明 icon）；再下一列總覽 / 試算頁籤。往上滑時頁首與頁籤固定在頂端、頁面標題跟著內容捲走；頁籤固定住時才顯示 `--shadow-light`（`.zone-tabs--stuck`）。說明文字＋文字按鈕同一行用 `InlineAction`（Figma：Text button/Inline with description）。
 - 認識股票借貸介紹頁：`features/intro/IntroSheet`（全螢幕從底部開啟，右上 ✕ 關閉回原頁，不是獨立路由）。未借款第一次進專區自動開啟一次（`store.introShown`，每個任務重新計算；情境設 `introSeen: true` 則不自動開啟，例如 T3 首次借款，因為任務一＆二已看過）；專區右上產品說明、帳務「認識股票借貸」也可開啟。本次測試不開放開戶：開戶相關按鈕（含經驗一的「立即前往開戶」）顯示未開放。「追繳風險評估 › 立即試算」與案例的「試算可借金額」關閉介紹頁並切到專區「試算」頁籤（從帳務開啟時前往 `/lending-zone?tab=simulate`）。
 - 可借貸額度試算（Figma 3573:177268）：專區「試算」頁籤（`features/simulate/SimulateForm`，草稿 `store.simDraft = { mode, holdings, custom }`，兩個頁籤的擔保品各自保存）→ `/simulate/result`（標題「股票借貸試算」；返回與「重新試算」回 `?tab=simulate`）。
-  - 文字頁籤「庫存試算」：帳號選單（未開放）＋只能選可借貸的庫存，勾選後帶入全部持有張數，張數上限 = 持有張數。「自選股票」：所有可借貸標的（含不在庫存的），張數自行輸入。
+  - 文字頁籤「庫存試算」：帳號選單（未開放）＋只能選可借貸的庫存，張數上限 = 持有張數。「自選股票」：所有可借貸標的（含不在庫存的）。選了擔保品（新增或換標的）張數一律預設 1 張。
   - 沒有擔保品時顯示「尚未選擇股票」空狀態（插圖 `assets/illustrations/empty-no-stock.svg`）＋「立即新增 ›」；有擔保品時每張卡片可「移除」（可移除到空），下方「＋新增股票」。「立即新增」「新增股票」開多選彈窗（`StockPickerSheet multiple`；庫存試算有「全選」；底部「確認」是自行補的）；卡片的下拉開單選彈窗換標的。
   - 公式在 `calc.js` 的 `simulate()`；追繳線 / 補足線在 `LOAN_RULES.callRatio / recoverRatio`。
   - 結果頁：預估可借款金額卡（最長借款期限 = `termMonths`＋到期可展延 `maxExtensions` 次；個人參考利率 = `LOAN_RULES.rate`）、維持率評估卡（初始維持率、可承受市值跌幅、追繳時需補金額；ⓘ 開條列說明）、預期匯入擔保品（預設收合；有持有的標的顯示「此庫存需匯撥至借貸戶帳號，立即匯撥」：已借款 → `collateralIn`，未借款 → 未開放；張數超過庫存或無庫存時另顯示淡黃提示「可從其他券商匯撥或下單買進」）。

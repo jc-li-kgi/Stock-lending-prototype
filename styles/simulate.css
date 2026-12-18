@@ -24,12 +24,14 @@
 .stock-picker__metrics { display: flex; gap: var(--spacing-24); }
 /* 多選：勾選框＋名稱（第二行收盤價、庫存），每檔之間 16 */
 .stock-picker--multi { gap: var(--spacing-16); padding: 0 var(--spacing-16) var(--spacing-16); }
+/* 多選：只有清單捲動，確認按鈕固定在清單下方（彈窗本身不捲動，避免清單從按鈕下方露出） */
+.sheet--full-height .stock-picker--multi { flex: 1 1 0; min-height: 0; overflow-y: auto; }
 .stock-picker__all,
 .stock-picker__check { display: flex; align-items: flex-start; gap: var(--spacing-8); }
 .stock-picker__all { align-items: center; cursor: pointer; }
 .stock-picker__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-4); text-align: left; }
-/* 確認按鈕：固定在彈窗底部 */
-.stock-picker__footer { position: sticky; bottom: 0; margin-top: auto; padding: var(--spacing-16) var(--spacing-16) 0; background: var(--color-container-card-white); }
+/* 確認按鈕：在彈窗底部 */
+.stock-picker__footer { margin-top: auto; padding: var(--spacing-16) var(--spacing-16) 0; background: var(--color-container-card-white); }
 
 /* ---------- 結果頁｜情境：資訊瀏覽（詳情卡 16×16） ---------- */
 .sim-result { display: flex; flex-direction: column; }

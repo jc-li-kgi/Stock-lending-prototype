@@ -1,7 +1,8 @@
 // 可借貸額度試算：輸入擔保品與張數｜Figma 3573:177268（試算）
 // 放在股票借貸專區「試算」頁籤；「試算」按鈕由專區頁放在 BottomActions（canSimulate 判斷是否可按）
-//   庫存試算：帳號選單（未開放）＋只能選有持有的可借貸庫存；從彈窗勾選後帶入全部庫存張數，張數最多 = 持有張數
-//   自選股票：可選所有可借貸標的（含不在庫存的），張數自行輸入
+//   庫存試算：帳號選單（未開放）＋只能選有持有的可借貸庫存，張數最多 = 持有張數
+//   自選股票：可選所有可借貸標的（含不在庫存的）
+//   選了擔保品（新增或換標的）張數一律預設 1 張
 //   兩個頁籤的擔保品各自保存（store.simDraft.holdings / custom）；沒有擔保品時顯示「尚未選擇股票」
 import { html, useState } from '../../lib/preact.js';
 import { PickerField, NumberField, Button, Icon, TextTabs, AccountPicker, InlineAction } from '../../components/index.js';
@@ -41,8 +42,8 @@ export function SimulateForm() {
   const save = (next) => updateSimDraft({ [mode]: next });
   const setItem = (i, patch) => save(items.map((it, k) => (k === i ? { ...it, ...patch } : it)));
   const remove = (i) => save(items.filter((_, k) => k !== i));
-  // 新增的股票：庫存試算帶入全部持有張數，自選股票由使用者輸入
-  const newItem = (code) => ({ code, lots: fromHoldings ? held(code) : null });
+  // 選了擔保品：張數預設 1 張
+  const newItem = (code) => ({ code, lots: 1 });
 
   // 彈窗勾選完成：保留原本已填的張數，新勾的加在後面，取消勾選的移除
   const confirmPicked = (codes) => {
