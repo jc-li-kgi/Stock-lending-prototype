@@ -32,7 +32,7 @@ html, body.docs-body { background: var(--color-surface-white); }
 .docs-badge { padding: var(--spacing-2) var(--spacing-8); border-radius: var(--radius-full); border: 1px solid currentColor; }
 .docs-badge--mobile { color: var(--color-content-general-active); }
 .docs-badge--web { color: var(--color-content-semantic-descend); }
-.docs-badge--mobile-only { color: var(--color-content-semantic-warning); }
+.docs-badge--mobile-only { color: var(--color-content-semantic-caution); }
 
 /* 預覽 + 程式碼 */
 .docs-demo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--spacing-24); align-items: start; }

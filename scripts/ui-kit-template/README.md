@@ -21,7 +21,7 @@
 ## 在新專案使用
 
 1. 把整個 `ui-kit/` 的內容複製到新專案根目錄（或保留成 `ui-kit/` 子資料夾，路徑跟著調整）。
-2. 照文件頁「安裝與設定」的 `<head>` 載入字型和 CSS（順序很重要：Guideline → kgi-overrides → tokens → typography → base → components → 你的頁面 css → utilities）。
+2. 照文件頁「安裝與設定」的 `<head>` 載入字型和 CSS（順序很重要：Guideline → tokens → typography → base → components → 你的頁面 css → utilities）。
 3. 元件從 `src/components/index.js` import，例如：
    ```js
    import { html, render } from './src/lib/preact.js';

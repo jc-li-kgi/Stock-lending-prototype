@@ -200,7 +200,7 @@ export function borrow({ amount, purpose }) {
     applyDate: date,
     startDate: date,
     dueDate: addMonths(date, LOAN_RULES.termMonths),
-    status: LOAN_PENDING, // 剛送出的借款先顯示審核中（借款紀錄：橘字＋取消申請）
+    status: LOAN_PENDING, // 剛送出的借款先顯示審核中（借款紀錄：紅字（Caution）＋取消申請）
     extensions: 0,
     fee: LOAN_RULES.fee,
     appliedAt: new Date().toISOString(),

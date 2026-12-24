@@ -2,6 +2,13 @@
 <html lang="zh-Hant-TW"> <!-- 必加：避免中文出現簡體或日文字形 -->
 <head>
   <meta charset="utf-8" />
+  <!-- In-App WebView 平台判斷（Guideline › kgi-font-family.css）：App 在 User-Agent 加 KGIApp/ios|android，自動改用原生字型 -->
+  <script>
+    (function () {
+      var m = navigator.userAgent.match(/KGIApp\/(ios|android)/);
+      if (m) document.documentElement.setAttribute('data-platform', m[1]);
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,12 +22,12 @@
 
   <!-- One KGI Design Guideline：顏色 / 間距 / 圓角 / 陰影 / 字級 token（唯一來源，請勿在 styles/ 重複定義） -->
   <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Color/colors.css" />
+  <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Color/color-states.css" />
   <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Spacing/spacing.css" />
   <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Radius/radius-tokens.css" />
   <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Shadow/shadow.css" />
-  <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Typography/kgi-typography-tokens.css" />
-  <!-- Guideline 覆寫（mWeb 字級調整，詳見檔案說明） -->
-  <link rel="stylesheet" href="styles/kgi-overrides.css" />
+  <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Typography/kgi-typography.css" />
+  <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Typography/kgi-font-family.css" />
 
   <!-- App 樣式 -->
   <link rel="stylesheet" href="styles/tokens.css" />

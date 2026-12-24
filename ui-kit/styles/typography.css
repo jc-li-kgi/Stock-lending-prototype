@@ -1,8 +1,8 @@
 /**
- * 文字樣式｜依 One KGI Design Guideline › Typography
- * 數值全部引用 One KGI Design Guideline/Typography/kgi-typography-tokens.css，這裡不寫死任何數字
+ * 文字樣式｜依 One KGI Design Guideline › Typography（kgi-typography.css，2026-12-24 版）
+ * 數值全部引用 Guideline 的 --font-{階級}-{web|mweb}-{tc|en}-*，這裡不寫死任何數字
  *
- *   .t-*  中文（tc token）   .n-*  英文 / 數字（en token）
+ *   .t-*  中文（-tc token）   .n-*  英文 / 數字（-en token）
  *   Display - L   → .t-display-l / .n-display-l
  *   Display - M   → .t-display-m / .n-display-m
  *   Display - S   → .t-display-s / .n-display-s
@@ -14,29 +14,79 @@
  *   Body - R      → .t-body-regular / .n-body-regular
  *   Caption - R   → .t-caption-regular / .n-caption-regular
  *
- * 響應式：使用 --kgi-font-auto-*，畫面寬度 > 768px 用 Web 數值、≤ 768px 用 mWeb 數值（單位 rem）
- * 所有裝置相同，不區分 iOS / Android。字型（family）見 tokens.css 的 --font-base
+ * 響應式：--type-* 是本專案的別名，畫面寬度 > 768px 指向 Web token、≤ 768px 指向 mWeb token（單位 rem）。
+ * 元件 CSS 需要字級 / 行高時用 --type-*（例如 var(--type-caption-regular-tc-lh)），不要直接寫數字。
+ * 所有裝置相同，不區分 iOS / Android。字型（family）只在根層設定一次（Guideline 的 --font-sans），這裡不指定字型
  */
 
+/* Web（> 768px） */
+:root {
+  --type-display-l-tc-size: var(--font-display-l-web-tc-size); --type-display-l-tc-weight: var(--font-display-l-web-tc-weight); --type-display-l-tc-lh: var(--font-display-l-web-tc-line-height);
+  --type-display-l-en-size: var(--font-display-l-web-en-size); --type-display-l-en-weight: var(--font-display-l-web-en-weight); --type-display-l-en-lh: var(--font-display-l-web-en-line-height);
+  --type-display-m-tc-size: var(--font-display-m-web-tc-size); --type-display-m-tc-weight: var(--font-display-m-web-tc-weight); --type-display-m-tc-lh: var(--font-display-m-web-tc-line-height);
+  --type-display-m-en-size: var(--font-display-m-web-en-size); --type-display-m-en-weight: var(--font-display-m-web-en-weight); --type-display-m-en-lh: var(--font-display-m-web-en-line-height);
+  --type-display-s-tc-size: var(--font-display-s-web-tc-size); --type-display-s-tc-weight: var(--font-display-s-web-tc-weight); --type-display-s-tc-lh: var(--font-display-s-web-tc-line-height);
+  --type-display-s-en-size: var(--font-display-s-web-en-size); --type-display-s-en-weight: var(--font-display-s-web-en-weight); --type-display-s-en-lh: var(--font-display-s-web-en-line-height);
+  --type-headline-tc-size: var(--font-headline-web-tc-size); --type-headline-tc-weight: var(--font-headline-web-tc-weight); --type-headline-tc-lh: var(--font-headline-web-tc-line-height);
+  --type-headline-en-size: var(--font-headline-web-en-size); --type-headline-en-weight: var(--font-headline-web-en-weight); --type-headline-en-lh: var(--font-headline-web-en-line-height);
+  --type-title-tc-size: var(--font-title-web-tc-size); --type-title-tc-weight: var(--font-title-web-tc-weight); --type-title-tc-lh: var(--font-title-web-tc-line-height);
+  --type-title-en-size: var(--font-title-web-en-size); --type-title-en-weight: var(--font-title-web-en-weight); --type-title-en-lh: var(--font-title-web-en-line-height);
+  --type-subtitle-bold-tc-size: var(--font-subtitle-b-web-tc-size); --type-subtitle-bold-tc-weight: var(--font-subtitle-b-web-tc-weight); --type-subtitle-bold-tc-lh: var(--font-subtitle-b-web-tc-line-height);
+  --type-subtitle-bold-en-size: var(--font-subtitle-b-web-en-size); --type-subtitle-bold-en-weight: var(--font-subtitle-b-web-en-weight); --type-subtitle-bold-en-lh: var(--font-subtitle-b-web-en-line-height);
+  --type-subtitle-regular-tc-size: var(--font-subtitle-r-web-tc-size); --type-subtitle-regular-tc-weight: var(--font-subtitle-r-web-tc-weight); --type-subtitle-regular-tc-lh: var(--font-subtitle-r-web-tc-line-height);
+  --type-subtitle-regular-en-size: var(--font-subtitle-r-web-en-size); --type-subtitle-regular-en-weight: var(--font-subtitle-r-web-en-weight); --type-subtitle-regular-en-lh: var(--font-subtitle-r-web-en-line-height);
+  --type-body-bold-tc-size: var(--font-body-b-web-tc-size); --type-body-bold-tc-weight: var(--font-body-b-web-tc-weight); --type-body-bold-tc-lh: var(--font-body-b-web-tc-line-height);
+  --type-body-bold-en-size: var(--font-body-b-web-en-size); --type-body-bold-en-weight: var(--font-body-b-web-en-weight); --type-body-bold-en-lh: var(--font-body-b-web-en-line-height);
+  --type-body-regular-tc-size: var(--font-body-r-web-tc-size); --type-body-regular-tc-weight: var(--font-body-r-web-tc-weight); --type-body-regular-tc-lh: var(--font-body-r-web-tc-line-height);
+  --type-body-regular-en-size: var(--font-body-r-web-en-size); --type-body-regular-en-weight: var(--font-body-r-web-en-weight); --type-body-regular-en-lh: var(--font-body-r-web-en-line-height);
+  --type-caption-regular-tc-size: var(--font-caption-r-web-tc-size); --type-caption-regular-tc-weight: var(--font-caption-r-web-tc-weight); --type-caption-regular-tc-lh: var(--font-caption-r-web-tc-line-height);
+  --type-caption-regular-en-size: var(--font-caption-r-web-en-size); --type-caption-regular-en-weight: var(--font-caption-r-web-en-weight); --type-caption-regular-en-lh: var(--font-caption-r-web-en-line-height);
+}
 
-.t-display-l { font-size: var(--kgi-font-auto-display-l-tc-size-rem); font-weight: var(--kgi-font-auto-display-l-tc-weight); line-height: var(--kgi-font-auto-display-l-tc-line-height); letter-spacing: var(--kgi-font-auto-display-l-tc-letter-spacing); }
-.t-display-m { font-size: var(--kgi-font-auto-display-m-tc-size-rem); font-weight: var(--kgi-font-auto-display-m-tc-weight); line-height: var(--kgi-font-auto-display-m-tc-line-height); letter-spacing: var(--kgi-font-auto-display-m-tc-letter-spacing); }
-.t-display-s { font-size: var(--kgi-font-auto-display-s-tc-size-rem); font-weight: var(--kgi-font-auto-display-s-tc-weight); line-height: var(--kgi-font-auto-display-s-tc-line-height); letter-spacing: var(--kgi-font-auto-display-s-tc-letter-spacing); }
-.t-headline { font-size: var(--kgi-font-auto-headline-tc-size-rem); font-weight: var(--kgi-font-auto-headline-tc-weight); line-height: var(--kgi-font-auto-headline-tc-line-height); letter-spacing: var(--kgi-font-auto-headline-tc-letter-spacing); }
-.t-title { font-size: var(--kgi-font-auto-title-tc-size-rem); font-weight: var(--kgi-font-auto-title-tc-weight); line-height: var(--kgi-font-auto-title-tc-line-height); letter-spacing: var(--kgi-font-auto-title-tc-letter-spacing); }
-.t-subtitle-bold { font-size: var(--kgi-font-auto-subtitle-bold-tc-size-rem); font-weight: var(--kgi-font-auto-subtitle-bold-tc-weight); line-height: var(--kgi-font-auto-subtitle-bold-tc-line-height); letter-spacing: var(--kgi-font-auto-subtitle-bold-tc-letter-spacing); }
-.t-subtitle-regular { font-size: var(--kgi-font-auto-subtitle-regular-tc-size-rem); font-weight: var(--kgi-font-auto-subtitle-regular-tc-weight); line-height: var(--kgi-font-auto-subtitle-regular-tc-line-height); letter-spacing: var(--kgi-font-auto-subtitle-regular-tc-letter-spacing); }
-.t-body-bold { font-size: var(--kgi-font-auto-body-bold-tc-size-rem); font-weight: var(--kgi-font-auto-body-bold-tc-weight); line-height: var(--kgi-font-auto-body-bold-tc-line-height); letter-spacing: var(--kgi-font-auto-body-bold-tc-letter-spacing); }
-.t-body-regular { font-size: var(--kgi-font-auto-body-regular-tc-size-rem); font-weight: var(--kgi-font-auto-body-regular-tc-weight); line-height: var(--kgi-font-auto-body-regular-tc-line-height); letter-spacing: var(--kgi-font-auto-body-regular-tc-letter-spacing); }
-.t-caption-regular { font-size: var(--kgi-font-auto-caption-regular-tc-size-rem); font-weight: var(--kgi-font-auto-caption-regular-tc-weight); line-height: var(--kgi-font-auto-caption-regular-tc-line-height); letter-spacing: var(--kgi-font-auto-caption-regular-tc-letter-spacing); }
+/* mWeb（≤ 768px） */
+@media (max-width: 768px) {
+  :root {
+    --type-display-l-tc-size: var(--font-display-l-mweb-tc-size); --type-display-l-tc-weight: var(--font-display-l-mweb-tc-weight); --type-display-l-tc-lh: var(--font-display-l-mweb-tc-line-height);
+    --type-display-l-en-size: var(--font-display-l-mweb-en-size); --type-display-l-en-weight: var(--font-display-l-mweb-en-weight); --type-display-l-en-lh: var(--font-display-l-mweb-en-line-height);
+    --type-display-m-tc-size: var(--font-display-m-mweb-tc-size); --type-display-m-tc-weight: var(--font-display-m-mweb-tc-weight); --type-display-m-tc-lh: var(--font-display-m-mweb-tc-line-height);
+    --type-display-m-en-size: var(--font-display-m-mweb-en-size); --type-display-m-en-weight: var(--font-display-m-mweb-en-weight); --type-display-m-en-lh: var(--font-display-m-mweb-en-line-height);
+    --type-display-s-tc-size: var(--font-display-s-mweb-tc-size); --type-display-s-tc-weight: var(--font-display-s-mweb-tc-weight); --type-display-s-tc-lh: var(--font-display-s-mweb-tc-line-height);
+    --type-display-s-en-size: var(--font-display-s-mweb-en-size); --type-display-s-en-weight: var(--font-display-s-mweb-en-weight); --type-display-s-en-lh: var(--font-display-s-mweb-en-line-height);
+    --type-headline-tc-size: var(--font-headline-mweb-tc-size); --type-headline-tc-weight: var(--font-headline-mweb-tc-weight); --type-headline-tc-lh: var(--font-headline-mweb-tc-line-height);
+    --type-headline-en-size: var(--font-headline-mweb-en-size); --type-headline-en-weight: var(--font-headline-mweb-en-weight); --type-headline-en-lh: var(--font-headline-mweb-en-line-height);
+    --type-title-tc-size: var(--font-title-mweb-tc-size); --type-title-tc-weight: var(--font-title-mweb-tc-weight); --type-title-tc-lh: var(--font-title-mweb-tc-line-height);
+    --type-title-en-size: var(--font-title-mweb-en-size); --type-title-en-weight: var(--font-title-mweb-en-weight); --type-title-en-lh: var(--font-title-mweb-en-line-height);
+    --type-subtitle-bold-tc-size: var(--font-subtitle-b-mweb-tc-size); --type-subtitle-bold-tc-weight: var(--font-subtitle-b-mweb-tc-weight); --type-subtitle-bold-tc-lh: var(--font-subtitle-b-mweb-tc-line-height);
+    --type-subtitle-bold-en-size: var(--font-subtitle-b-mweb-en-size); --type-subtitle-bold-en-weight: var(--font-subtitle-b-mweb-en-weight); --type-subtitle-bold-en-lh: var(--font-subtitle-b-mweb-en-line-height);
+    --type-subtitle-regular-tc-size: var(--font-subtitle-r-mweb-tc-size); --type-subtitle-regular-tc-weight: var(--font-subtitle-r-mweb-tc-weight); --type-subtitle-regular-tc-lh: var(--font-subtitle-r-mweb-tc-line-height);
+    --type-subtitle-regular-en-size: var(--font-subtitle-r-mweb-en-size); --type-subtitle-regular-en-weight: var(--font-subtitle-r-mweb-en-weight); --type-subtitle-regular-en-lh: var(--font-subtitle-r-mweb-en-line-height);
+    --type-body-bold-tc-size: var(--font-body-b-mweb-tc-size); --type-body-bold-tc-weight: var(--font-body-b-mweb-tc-weight); --type-body-bold-tc-lh: var(--font-body-b-mweb-tc-line-height);
+    --type-body-bold-en-size: var(--font-body-b-mweb-en-size); --type-body-bold-en-weight: var(--font-body-b-mweb-en-weight); --type-body-bold-en-lh: var(--font-body-b-mweb-en-line-height);
+    --type-body-regular-tc-size: var(--font-body-r-mweb-tc-size); --type-body-regular-tc-weight: var(--font-body-r-mweb-tc-weight); --type-body-regular-tc-lh: var(--font-body-r-mweb-tc-line-height);
+    --type-body-regular-en-size: var(--font-body-r-mweb-en-size); --type-body-regular-en-weight: var(--font-body-r-mweb-en-weight); --type-body-regular-en-lh: var(--font-body-r-mweb-en-line-height);
+    --type-caption-regular-tc-size: var(--font-caption-r-mweb-tc-size); --type-caption-regular-tc-weight: var(--font-caption-r-mweb-tc-weight); --type-caption-regular-tc-lh: var(--font-caption-r-mweb-tc-line-height);
+    --type-caption-regular-en-size: var(--font-caption-r-mweb-en-size); --type-caption-regular-en-weight: var(--font-caption-r-mweb-en-weight); --type-caption-regular-en-lh: var(--font-caption-r-mweb-en-line-height);
+  }
+}
 
-.n-display-l { font-size: var(--kgi-font-auto-display-l-en-size-rem); font-weight: var(--kgi-font-auto-display-l-en-weight); line-height: var(--kgi-font-auto-display-l-en-line-height); letter-spacing: var(--kgi-font-auto-display-l-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-display-m { font-size: var(--kgi-font-auto-display-m-en-size-rem); font-weight: var(--kgi-font-auto-display-m-en-weight); line-height: var(--kgi-font-auto-display-m-en-line-height); letter-spacing: var(--kgi-font-auto-display-m-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-display-s { font-size: var(--kgi-font-auto-display-s-en-size-rem); font-weight: var(--kgi-font-auto-display-s-en-weight); line-height: var(--kgi-font-auto-display-s-en-line-height); letter-spacing: var(--kgi-font-auto-display-s-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-headline { font-size: var(--kgi-font-auto-headline-en-size-rem); font-weight: var(--kgi-font-auto-headline-en-weight); line-height: var(--kgi-font-auto-headline-en-line-height); letter-spacing: var(--kgi-font-auto-headline-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-title { font-size: var(--kgi-font-auto-title-en-size-rem); font-weight: var(--kgi-font-auto-title-en-weight); line-height: var(--kgi-font-auto-title-en-line-height); letter-spacing: var(--kgi-font-auto-title-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-subtitle-bold { font-size: var(--kgi-font-auto-subtitle-bold-en-size-rem); font-weight: var(--kgi-font-auto-subtitle-bold-en-weight); line-height: var(--kgi-font-auto-subtitle-bold-en-line-height); letter-spacing: var(--kgi-font-auto-subtitle-bold-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-subtitle-regular { font-size: var(--kgi-font-auto-subtitle-regular-en-size-rem); font-weight: var(--kgi-font-auto-subtitle-regular-en-weight); line-height: var(--kgi-font-auto-subtitle-regular-en-line-height); letter-spacing: var(--kgi-font-auto-subtitle-regular-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-body-bold { font-size: var(--kgi-font-auto-body-bold-en-size-rem); font-weight: var(--kgi-font-auto-body-bold-en-weight); line-height: var(--kgi-font-auto-body-bold-en-line-height); letter-spacing: var(--kgi-font-auto-body-bold-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-body-regular { font-size: var(--kgi-font-auto-body-regular-en-size-rem); font-weight: var(--kgi-font-auto-body-regular-en-weight); line-height: var(--kgi-font-auto-body-regular-en-line-height); letter-spacing: var(--kgi-font-auto-body-regular-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
-.n-caption-regular { font-size: var(--kgi-font-auto-caption-regular-en-size-rem); font-weight: var(--kgi-font-auto-caption-regular-en-weight); line-height: var(--kgi-font-auto-caption-regular-en-line-height); letter-spacing: var(--kgi-font-auto-caption-regular-en-letter-spacing); font-feature-settings: "lnum" 1, "pnum" 1; }
+.t-display-l { font-size: var(--type-display-l-tc-size); font-weight: var(--type-display-l-tc-weight); line-height: var(--type-display-l-tc-lh); }
+.t-display-m { font-size: var(--type-display-m-tc-size); font-weight: var(--type-display-m-tc-weight); line-height: var(--type-display-m-tc-lh); }
+.t-display-s { font-size: var(--type-display-s-tc-size); font-weight: var(--type-display-s-tc-weight); line-height: var(--type-display-s-tc-lh); }
+.t-headline { font-size: var(--type-headline-tc-size); font-weight: var(--type-headline-tc-weight); line-height: var(--type-headline-tc-lh); }
+.t-title { font-size: var(--type-title-tc-size); font-weight: var(--type-title-tc-weight); line-height: var(--type-title-tc-lh); }
+.t-subtitle-bold { font-size: var(--type-subtitle-bold-tc-size); font-weight: var(--type-subtitle-bold-tc-weight); line-height: var(--type-subtitle-bold-tc-lh); }
+.t-subtitle-regular { font-size: var(--type-subtitle-regular-tc-size); font-weight: var(--type-subtitle-regular-tc-weight); line-height: var(--type-subtitle-regular-tc-lh); }
+.t-body-bold { font-size: var(--type-body-bold-tc-size); font-weight: var(--type-body-bold-tc-weight); line-height: var(--type-body-bold-tc-lh); }
+.t-body-regular { font-size: var(--type-body-regular-tc-size); font-weight: var(--type-body-regular-tc-weight); line-height: var(--type-body-regular-tc-lh); }
+.t-caption-regular { font-size: var(--type-caption-regular-tc-size); font-weight: var(--type-caption-regular-tc-weight); line-height: var(--type-caption-regular-tc-lh); }
+
+.n-display-l { font-size: var(--type-display-l-en-size); font-weight: var(--type-display-l-en-weight); line-height: var(--type-display-l-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-display-m { font-size: var(--type-display-m-en-size); font-weight: var(--type-display-m-en-weight); line-height: var(--type-display-m-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-display-s { font-size: var(--type-display-s-en-size); font-weight: var(--type-display-s-en-weight); line-height: var(--type-display-s-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-headline { font-size: var(--type-headline-en-size); font-weight: var(--type-headline-en-weight); line-height: var(--type-headline-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-title { font-size: var(--type-title-en-size); font-weight: var(--type-title-en-weight); line-height: var(--type-title-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-subtitle-bold { font-size: var(--type-subtitle-bold-en-size); font-weight: var(--type-subtitle-bold-en-weight); line-height: var(--type-subtitle-bold-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-subtitle-regular { font-size: var(--type-subtitle-regular-en-size); font-weight: var(--type-subtitle-regular-en-weight); line-height: var(--type-subtitle-regular-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-body-bold { font-size: var(--type-body-bold-en-size); font-weight: var(--type-body-bold-en-weight); line-height: var(--type-body-bold-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-body-regular { font-size: var(--type-body-regular-en-size); font-weight: var(--type-body-regular-en-weight); line-height: var(--type-body-regular-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }
+.n-caption-regular { font-size: var(--type-caption-regular-en-size); font-weight: var(--type-caption-regular-en-weight); line-height: var(--type-caption-regular-en-lh); font-feature-settings: "lnum" 1, "pnum" 1; }

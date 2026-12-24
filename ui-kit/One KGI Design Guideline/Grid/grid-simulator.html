@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>網格與內容寬度規則模擬</title>
+<style>
+/* =========================================================
+   網格規則
+     手機 < 768      ：4 欄，gutter 16，左右各 16px
+     平板 768–1023   ：6 欄，gutter 16，左右各 4%
+     桌機 ≥ 1024     ：12 欄，gutter 28，左右各 7%，最寬 1175
+
+   內容寬度規則（都是「彈性＋上限」）
+     填寫型：手機、平板滿版（撐滿全部欄位）；桌機最寬 570，置中
+     閱讀型：有目錄 → 目錄 3 欄＋內容 8 欄；無目錄 → 內容 8 欄置中；作者與常見問題都在內容區
+     列表型：撐滿網格，最寬到容器上限 1175
+   ========================================================= */
+
+/* ===== 1. Tokens ===== */
+:root {
+  --grid-cols: 4;
+  --grid-gutter: 16px;
+  --fs-body: 16px;
+  --fs-title: 26px;
+}
+@media (min-width: 768px) {
+  :root { --grid-cols: 6; --fs-body: 18px; --fs-title: 32px; }
+}
+@media (min-width: 1024px) {
+  :root { --grid-cols: 12; --grid-gutter: 28px; --fs-title: 40px; }
+}
+
+/* ===== 2. 頁面網格 ===== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  width: calc(100% - 32px);
+  margin-inline: auto;
+}
+@media (min-width: 768px)  { .grid { width: 92%; } }
+@media (min-width: 1024px) { .grid { width: min(1175px, 86%); } }
+
+.subgrid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+/* ===== 3. 內容寬度規則 ===== */
+
+/* 填寫型：手機、平板撐滿全部欄位；桌機最寬 570，置中 */
+.form-col {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .form-col { width: min(570px, 100%); }
+}
+
+/* 閱讀型：手機、平板全部滿版，目錄收合在內容上方 */
+.read-head, .toc, .article-body, .read-foot { grid-column: 1 / -1; }
+.article-body { min-width: 0; }
+[data-toc="off"] .toc { display: none; }
+@media (min-width: 1024px) {
+  /* 有目錄：目錄第 1–3 欄，內容第 4–11 欄 */
+  /* 作者介紹與常見問題也放在內容區，目錄延伸到頁尾，捲動時一路固定 */
+  [data-toc="on"] .toc {
+    grid-column: 1 / span 3;
+    grid-row: 2 / span 2;
+    position: sticky;
+    top: var(--sticky-top, 240px);                           /* 由 JS 依控制列實際高度計算 */
+    max-height: calc(100vh - var(--sticky-top, 240px) - 24px);
+    overflow-y: auto;                                        /* 目錄太長時可自行捲動 */
+    align-self: start;
+  }
+  [data-toc="on"] .article-body { grid-column: 4 / span 8; grid-row: 2; }
+  [data-toc="on"] .read-foot    { grid-column: 4 / span 8; grid-row: 3; }
+  /* 無目錄：標題區、內容、頁尾都置中於第 3–10 欄 */
+  [data-toc="off"] .read-head    { grid-column: 3 / span 8; }
+  [data-toc="off"] .article-body { grid-column: 3 / span 8; }
+  [data-toc="off"] .read-foot    { grid-column: 3 / span 8; }
+}
+
+/* 列表型：撐滿；每列「最後一欄以外 ＋ 最後一欄」 */
+.list { grid-column: 1 / -1; }
+.ep-info   { grid-column: 1 / -2; }
+.ep-action { grid-column: -2 / -1; display: flex; justify-content: flex-end; }
+
+/* ===== 4. 基礎樣式 ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 320px;
+  padding: 0 0 64px;
+  background: #fff;
+  color: #1A2944;
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+body[data-type="form"] { background: #EEF3FC; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+  border-bottom: 1px solid #E3E8F0;
+}
+.header .grid { height: 72px; align-items: center; }
+.logo {
+  grid-column: 1 / -2;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+}
+.logo img {
+  display: block;
+  height: 40px;      /* Logo 高度，Header 72px 上下各留 16px */
+  width: auto;
+}
+.help {
+  grid-column: -2 / -1;
+  justify-self: end;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 控制列：情境切換＋即時規則 */
+.control {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 80px;
+  z-index: 1;
+  margin: 16px 0 24px;
+  padding: 12px 16px;
+  border: 1px solid #DCE3EE;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(26, 41, 68, .06);
+}
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.tabs button {
+  padding: 6px 14px;
+  border: 1px solid #CDD3DE;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.tabs button[aria-pressed="true"] { border-color: #0B4DB8; background: #0B4DB8; color: #fff; }
+.toc-switch { display: none; gap: 4px; padding-left: 10px; border-left: 1px solid #DCE3EE; }
+body[data-type="read"] .toc-switch { display: inline-flex; }
+.tabs .toc-switch button { padding: 6px 12px; font-size: 13px; }
+.tabs .grid-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 14px;
+  color: #4A5672;
+  cursor: pointer;
+}
+.switch-track {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: #CDD3DE;
+  transition: background .2s;
+}
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(26, 41, 68, .25);
+  transition: transform .2s;
+}
+.grid-toggle[aria-checked="true"] .switch-track { background: #0B4DB8; }
+.grid-toggle[aria-checked="true"] .switch-thumb { transform: translateX(16px); }
+.grid-toggle:focus-visible { outline: none; }
+.grid-toggle:focus-visible .switch-track {
+  outline: 3px solid rgba(11, 77, 184, .35);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch-track, .switch-thumb { transition: none; }
+}
+.rule { margin: 0; font-size: 13px; line-height: 1.8; color: #4A5672; }
+.rule strong { color: #1A2944; }
+.rule .now { color: #0B4DB8; }
+
+/* ===== 5. 填寫型樣式 ===== */
+.card {
+  grid-column: 1 / -1;
+  padding: 32px 0;
+  background: #fff;
+  box-shadow: 0 0 0 100vmax #fff;   /* 手機、平板：白底滿版 */
+  clip-path: inset(0 -100vmax);
+}
+@media (min-width: 1024px) {
+  .card { padding: 48px 0; border-radius: 8px; box-shadow: none; clip-path: none; }
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: 28px;
+}
+.group { display: grid; grid-template-columns: subgrid; row-gap: 8px; }
+:where(.form, .group) > * { grid-column: 1 / -1; }
+.span-2 { grid-column: span 2; }
+.span-3 { grid-column: span 3; }
+
+.field, .label { display: flex; flex-direction: column; gap: 8px; font-weight: 700; }
+.form input, .form select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #CDD3DE;
+  border-radius: 0;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 400;
+  outline: none;
+}
+.form input:focus, .form select:focus { border-bottom-color: #0B4DB8; }
+.option {
+  height: 48px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #DCE8FB;
+  color: #4A5672;
+  font-size: 17px;
+  cursor: pointer;
+}
+.option[aria-pressed="true"] {
+  border-color: #0B4DB8;
+  background: #fff;
+  color: #0B4DB8;
+  font-weight: 700;
+}
+/* 卡號＋有效期限：手機卡號滿版、期限半寬；平板以上 4 欄＋2 欄 */
+.card-no  { grid-column: 1 / -1; }
+.card-exp { grid-column: span 3; }
+@media (min-width: 768px) {
+  .card-no  { grid-column: span 4; }
+  .card-exp { grid-column: span 2; }
+}
+.actions { margin-top: 32px; }
+.btn {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 0;
+  background: #0B4DB8;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ===== 6. 閱讀型樣式（依 Figma「文章範例」6077:67442／6100:129575） ===== */
+[data-view="read"] {
+  --c-primary: #041c43;
+  --c-secondary: #4f607b;
+  --c-active: #0044ad;
+  --c-highlight: #2b6ada;
+  color: var(--c-primary);
+}
+
+/* 標題區：麵包屑 → 標題 40，標題 → 作者列 20，標題區 → 內容 40 */
+.read-head { margin-bottom: 40px; }
+.breadcrumb { margin: 0 0 40px; font-size: 14px; line-height: 1.6; color: var(--c-secondary); }
+.article-title { margin: 0 0 20px; font-size: min(var(--fs-title), 32px); font-weight: 700; line-height: 1.5; }
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--c-secondary);
+}
+.article-meta .meta-name { color: var(--c-primary); }
+.article-meta .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--c-secondary); }
+.article-meta .bar { color: #a6a6a6; font-size: 21px; font-weight: 400; line-height: 1; }
+.article-meta a { color: var(--c-active); text-decoration: none; }
+.mini-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #DCE3EE;
+  font-size: 12px;
+  color: var(--c-primary);
+}
+
+/* 目錄：標題 24px（左側 2×24 直線，間距 8），項目間距 16 */
+.toc details { margin-bottom: 24px; padding: 12px 16px; border: 1px solid #DCE3EE; border-radius: 8px; }
+.toc summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::before { content: ""; flex: none; width: 2px; height: 24px; background: var(--c-primary); }
+.toc summary::after { content: "+"; margin-left: auto; font-size: 24px; font-weight: 300; }
+.toc details[open] summary::after { content: "−"; }
+.toc ol { display: flex; flex-direction: column; gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
+.toc a { color: var(--c-primary); font-size: var(--fs-body); line-height: 1.6; text-decoration: none; }  /* 與內文同字級 */
+.toc a[aria-current="true"] { color: var(--c-active); font-weight: 500; }
+@media (min-width: 1024px) {
+  .toc details { margin: 0; padding: 20px; border: 0; }   /* 上下 20（Figma）；左右 20（指定） */
+  .toc summary { pointer-events: none; }
+  .toc summary::after { display: none; }
+}
+
+/* 內容區：區塊間距 48；色帶標題 → 內容 28；內容項目之間 28；小標題 → 文字 12 */
+.article-body { padding-inline: 24px; }                  /* 文章段落內縮 24 */
+.article-body > * { margin: 0; }
+.article-body > * + * { margin-top: 28px; }
+.article-body > .sec { margin: 48px -24px 0; }           /* 色帶標題不內縮 */
+.article-body > .summary-box { margin-inline: -24px; }   /* 重點摘要不內縮（框內 padding 24） */
+.article-body > .tags { margin: 48px -24px 0; }          /* 標籤不內縮 */
+.article-body > h3 + * { margin-top: 12px; }
+.article-body p, .article-body li { font-size: var(--fs-body); line-height: 1.6; color: var(--c-primary); }
+.article-body ul, .article-body ol { padding-left: 1.5em; }
+
+.summary-box { padding: 24px; background: #fef8f1; }
+.summary-box h2 { margin: 0 0 16px; font-size: 24px; font-weight: 500; line-height: 1.5; }
+.summary-box ol { margin: 0; }
+
+.sec {
+  padding: 4px 16px;
+  border-left: 8px solid var(--c-highlight);
+  background: #f2f6ff;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.5;
+  scroll-margin-top: calc(var(--sticky-top, 240px) + 8px);
+}
+.summary-box { scroll-margin-top: calc(var(--sticky-top, 240px) + 8px); }
+.article-body h3 { font-size: 23px; font-weight: 500; line-height: 1.5; }
+
+.extend {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px;
+  background: #f6f6f6;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.extend-title { display: inline-flex; flex: none; align-items: center; gap: 8px; }
+.extend a { color: var(--c-active); text-decoration: underline; }
+
+.table-wrap { overflow-x: auto; }
+.table-wrap table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 15px; }
+.table-wrap th, .table-wrap td { padding: 10px 12px; border: 1px solid #E3E8F0; text-align: left; vertical-align: top; }
+.table-wrap thead th { background: #1E2A5A; color: #fff; }
+.table-wrap tbody th { background: #F7F8FB; font-weight: 500; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 !important; list-style: none; }
+.tags a {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid var(--c-highlight);
+  color: var(--c-highlight);
+  font-size: 17px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+.article-body > .note { font-size: 13px; color: var(--c-secondary); }
+
+/* 頁尾：作者與常見問題（與內容區同寬、不內縮），區塊間距 48 */
+.read-foot { margin-top: 48px; row-gap: 48px; }
+.read-foot > * { grid-column: 1 / -1; }
+
+.author { display: flex; align-items: flex-start; gap: 32px; padding: 40px 0; }
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: #DCE3EE;
+  font-size: 32px;
+}
+.author-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.author-head { display: flex; flex-direction: column; gap: 16px; }
+.author-name { margin: 0; font-size: 32px; font-weight: 400; line-height: 1.5; }
+.author-role { margin: 0; font-size: 21px; line-height: 1.5; color: var(--c-secondary); }
+.author-tags { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.author-tags li {
+  padding: 4px 12px;
+  border: 1px solid var(--c-highlight);
+  border-radius: 2px;
+  color: var(--c-highlight);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.author-bio-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.author-bio { margin: 0; font-size: 17px; line-height: 1.6; color: var(--c-secondary); }
+.more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-highlight);
+  font-size: 17px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.faq h2 { margin: 0 0 16px; font-size: 28px; font-weight: 700; line-height: 1.5; }
+.faq details { border-bottom: 1px solid #e2e2e2; }
+.faq details:last-of-type { border-bottom: 0; }
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; font-size: 28px; font-weight: 300; line-height: 1; color: var(--c-primary); }
+.faq details[open] summary { padding-bottom: 24px; }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { max-width: 680px; margin: 0; padding-bottom: 40px; font-size: 17px; line-height: 1.6; color: var(--c-secondary); }
+
+/* 手機：Figma 目前只有桌機稿，以下為等比縮小的暫定值 */
+@media (max-width: 767px) {
+  .breadcrumb { margin-bottom: 24px; }
+  .article-meta { font-size: 14px; }
+  .sec { font-size: 22px; }
+  .article-body h3 { font-size: 20px; }
+  .summary-box h2 { font-size: 20px; }
+  .author { gap: 16px; padding: 24px 0; }
+  .avatar { width: 64px; height: 64px; font-size: 22px; }
+  .author-name { font-size: 24px; }
+  .author-role { font-size: 17px; }
+  .faq h2 { font-size: 22px; }
+  .faq summary { padding: 24px 0; font-size: 18px; }
+  .faq details[open] summary { padding-bottom: 12px; }
+  .faq details p { padding-bottom: 24px; }
+}
+
+/* ===== 7. 列表型樣式 ===== */
+.page-title { grid-column: 1 / -1; margin: 8px 0 32px; font-size: var(--fs-title); font-weight: 300; }
+.list { margin: 0; padding: 0; list-style: none; border-top: 1px solid #E3E8F0; }
+.episode { align-items: center; padding-block: 22px; border-bottom: 1px solid #E3E8F0; }
+.ep-title { margin: 0 0 6px; font-size: var(--fs-body); font-weight: 500; line-height: 1.6; }
+.ep-date { font-size: 13px; color: #7A849A; font-variant-numeric: tabular-nums; }
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: #0B4DB8;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ===== 客服彈窗 =====
+   小版（手機 < 768）：底部抽屜，滿版，左右內距 16（對齊手機網格邊距）
+   中版（平板 768–1023）：置中彈窗，寬度 = 6 欄滿版（頁面容器 92%），內距 32
+   大版（桌機 ≥ 1024）：置中彈窗，固定 570（1366 時約等於第 4–9 欄），內距 32
+*/
+.cs-dialog {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 24px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #041c43;
+  box-shadow: 0 -4px 24px rgba(4, 28, 67, .08);
+}
+.cs-dialog::backdrop {
+  background: rgba(238, 243, 252, .6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.cs-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cs-title { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.5; color: #4f607b; }
+.cs-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #041c43;
+  cursor: pointer;
+}
+.cs-list { margin: 16px 0 0; padding: 0; list-style: none; }
+.cs-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #041c43;
+  font-size: 20px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+.cs-item svg { flex: none; }
+.cs-item:hover { color: #0044ad; }
+.cs-close:focus-visible, .cs-item:focus-visible { outline: 3px solid rgba(11, 77, 184, .35); outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .cs-dialog {
+    inset: 0;
+    width: 92%;                 /* 與平板頁面容器同寬，佔滿 6 欄 */
+    height: fit-content;
+    margin: auto;
+    padding: 32px;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(4, 28, 67, .12);
+  }
+  .cs-item { min-height: 64px; }
+}
+@media (min-width: 1024px) {
+  .cs-dialog { width: 570px; padding: 32px 32px 40px; }
+  .cs-title { font-size: 17px; }
+  .cs-item { font-size: 22px; }
+}
+
+/* ===== 8. 網格疊圖 ===== */
+.overlay { position: fixed; inset: 0; pointer-events: none; z-index: 2; display: none; }
+.overlay .grid { height: 100%; }
+.overlay span { background: rgba(230, 80, 90, .1); }
+body.show-grid .overlay { display: block; }
+@media (max-width: 767px) { .overlay span:nth-child(n + 5) { display: none; } }
+@media (min-width: 768px) and (max-width: 1023px) { .overlay span:nth-child(n + 7) { display: none; } }
+</style>
+</head>
+<body class="show-grid" data-type="form" data-toc="on">
+
+<header class="header">
+  <div class="grid">
+    <a class="logo" href="#"><img src="https://www.kgi.com/zh-tw/-/media/images/cdf/about-us/kgif-ci.png" alt="KGI 凱基"></a>
+    <button class="help" type="button" aria-haspopup="dialog" aria-controls="cs-dialog">客服</button>
+  </div>
+</header>
+
+<main class="grid">
+
+  <!-- 控制列 -->
+  <div class="control">
+    <div class="tabs" role="group" aria-label="內容類型">
+      <button type="button" data-set="form" aria-pressed="true">填寫型</button>
+      <button type="button" data-set="read" aria-pressed="false">閱讀型</button>
+      <button type="button" data-set="scan" aria-pressed="false">列表型</button>
+      <span class="toc-switch" role="group" aria-label="目錄">
+        <button type="button" data-toc-set="on" aria-pressed="true">有目錄</button>
+        <button type="button" data-toc-set="off" aria-pressed="false">無目錄</button>
+      </span>
+      <button type="button" class="grid-toggle" role="switch" aria-checked="true" title="快捷鍵：G">
+        <span>網格</span>
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+      </button>
+    </div>
+    <p class="rule" id="rule" aria-live="polite"></p>
+  </div>
+
+  <!-- ===== 填寫型 ===== -->
+  <section class="subgrid view" data-view="form" aria-label="填寫型範例">
+    <div class="card">
+      <form class="form form-col" id="form">
+        <label class="field">姓名<input placeholder="請輸入姓名"></label>
+
+        <div class="group" role="group" aria-labelledby="method">
+          <span class="label" id="method">申購方式</span>
+          <button type="button" class="option span-2" aria-pressed="false">單筆申購</button>
+          <button type="button" class="option span-2" aria-pressed="true">定期定額</button>
+          <button type="button" class="option span-2" aria-pressed="false">母子基金</button>
+        </div>
+
+        <div class="group">
+          <label class="field card-no">請輸入隱藏卡號
+            <input id="card-no" inputmode="numeric" autocomplete="off" placeholder="0000 - 0000 - 0000 - 00000" maxlength="26">
+          </label>
+          <label class="field card-exp">有效期限
+            <input id="card-exp" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="7">
+          </label>
+        </div>
+
+        <div class="group" role="group" aria-labelledby="addr">
+          <span class="label" id="addr">通訊地址</span>
+          <select class="span-3" aria-label="縣市"><option>臺北市</option><option>新北市</option></select>
+          <select class="span-3" aria-label="鄉鎮市區"><option>內湖區</option><option>大安區</option></select>
+          <input aria-label="詳細地址" value="葫蘆里1鄰民權東路六段238巷165弄218號">
+        </div>
+
+        <label class="field">手機<input placeholder="0912345678" inputmode="numeric"></label>
+      </form>
+    </div>
+    <div class="actions form-col"><button class="btn" type="button">下一步</button></div>
+  </section>
+
+  <!-- ===== 閱讀型 ===== -->
+  <section class="subgrid view" data-view="read" aria-label="閱讀型範例" hidden>
+
+    <header class="read-head">
+      <nav class="breadcrumb" aria-label="麵包屑">首頁 / 個人金融 / 活存文章</nav>
+      <h1 class="article-title">活存是什麼：「活存、活儲、定存、定儲」介紹與比較</h1>
+      <p class="article-meta">
+        <span class="mini-avatar" aria-hidden="true">王</span>
+        <span class="meta-name">王大明</span><span class="dot" aria-hidden="true"></span><span>凱基證券投資研究員</span>
+        <span class="bar" aria-hidden="true">｜</span><span>於 2026/05/01 更新</span>
+        <span class="bar" aria-hidden="true">｜</span><a href="#">文章分類</a>
+      </p>
+    </header>
+
+    <nav class="toc" aria-label="文章目錄">
+      <details>
+        <summary>目錄</summary>
+        <ol>
+          <li><a href="#s-summary">重點摘要</a></li>
+          <li><a href="#s-what">活存是什麼？</a></li>
+          <li><a href="#s-compare">銀行儲蓄方式比較：活儲、定儲、活存、定存一次看懂！</a></li>
+          <li><a href="#s-smart">如何活存更聰明？</a></li>
+          <li><a href="#s-combine">如何結合四種儲蓄方法，有效理財？</a></li>
+          <li><a href="#s-digital">數位帳戶推薦：如何挑選適合自己的活存帳戶？</a></li>
+          <li><a href="#s-calc">活存、活儲、定存、定儲利息試算範例</a></li>
+        </ol>
+      </details>
+    </nav>
+
+    <article class="article-body">
+      <section class="summary-box" id="s-summary">
+        <h2>重點摘要</h2>
+        <ol>
+          <li>活存（活期存款）可隨時存取，個人與法人皆可開立。</li>
+          <li>活儲（活期儲蓄存款）僅限個人開立，利率通常略高於活存。</li>
+          <li>定存、定儲需約定存款期間，提前解約可能影響利息。</li>
+          <li>可依資金用途搭配不同儲蓄方式，兼顧流動性與利息。</li>
+        </ol>
+      </section>
+
+      <h2 class="sec" id="s-what">活存是什麼？</h2>
+      <p id="body-text">活存的全名為「活期存款」，沒有存款期限，隨時可以提領與存入，也不限制每次的存款金額。活存最大的特色是資金流動性高，可用於日常支付與資金周轉，但利率一般低於定存。</p>
+
+      <h3>活期存款利息怎麼算？</h3>
+      <p>活期存款採「按日計息」，以每日的存款餘額乘以年利率，再除以 365 天，得出當日利息。多數銀行設有起息門檻，並每半年結算一次利息，實際規定請以各銀行公告為準。</p>
+      <div class="extend">
+        <span class="extend-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5v13c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z"/><path d="M12 6v13"/></svg>延伸閱讀：
+        </span>
+        <a href="#">各銀行活存、定存利率比較</a>
+      </div>
+
+      <h2 class="sec" id="s-compare">銀行儲蓄方式比較：活儲、定儲、活存、定存一次看懂！</h2>
+      <p>四種儲蓄方式的主要差別，在於開戶對象、能否隨時存提，以及利率高低。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">項目</th><th scope="col">活存</th><th scope="col">活儲</th><th scope="col">定存</th><th scope="col">定儲</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">全名</th><td>活期存款</td><td>活期儲蓄存款</td><td>定期存款</td><td>定期儲蓄存款</td></tr>
+            <tr><th scope="row">開戶對象</th><td>個人、法人皆可</td><td>限個人</td><td>個人、法人皆可</td><td>限個人</td></tr>
+            <tr><th scope="row">隨時存提</th><td>可以</td><td>可以</td><td>需約定期間</td><td>需約定期間</td></tr>
+            <tr><th scope="row">利率</th><td>較低</td><td>略高於活存</td><td>高於活期</td><td>通常略高於同期定存</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">實際存款期限、起存金額與利率，依各銀行規定為準。</p>
+
+      <h2 class="sec" id="s-smart">如何活存更聰明？</h2>
+      <p>開一個活期存款帳戶後，可以搭配理財計畫，讓存款更有效率。首先要養成記帳的習慣，掌握每一筆收入與支出；其次，可以參考以下兩種常見的儲蓄分配方法。</p>
+
+      <h3>儲蓄方法 1：631 法則</h3>
+      <ul>
+        <li>60% 作為生活開銷，例如房租、伙食、交通。</li>
+        <li>30% 作為儲蓄或投資。</li>
+        <li>10% 作為保險或備用金。</li>
+      </ul>
+
+      <h3>儲蓄方法 2：433 法則</h3>
+      <ul>
+        <li>40% 作為生活開銷。</li>
+        <li>30% 作為投資理財。</li>
+        <li>30% 作為儲蓄。</li>
+      </ul>
+
+      <h2 class="sec" id="s-combine">如何結合四種儲蓄方法，有效理財？</h2>
+      <p>可以依資金的用途與使用時間，把存款分成幾個部分，分別放在適合的儲蓄方式中：</p>
+      <ul>
+        <li>隨時可能動用的生活費與緊急預備金：放在活存或活儲。</li>
+        <li>半年到一年內有明確用途的資金：可以考慮短期定存。</li>
+        <li>長期不會動用、希望穩定累積的資金：可以考慮定儲。</li>
+      </ul>
+
+      <h2 class="sec" id="s-digital">數位帳戶推薦：如何挑選適合自己的活存帳戶？</h2>
+      <p>挑選數位帳戶時，可以比較優惠利率的適用額度與期間、跨行轉帳與提款的免費次數，以及開戶與使用的便利性，選擇最符合自己使用習慣的帳戶。</p>
+
+      <h2 class="sec" id="s-calc">活存、活儲、定存、定儲利息試算範例</h2>
+      <p>以存款 10 萬元、存滿一年為例，若年利率為 1%（假設值），以單利計算，一年的利息約為 100,000 × 1% ＝ 1,000 元。實際利息會依各銀行的利率與計息方式而有所不同。</p>
+
+      <ul class="tags" aria-label="文章標籤">
+        <li><a href="#"># 活存</a></li>
+        <li><a href="#"># 定存</a></li>
+        <li><a href="#"># 活儲</a></li>
+        <li><a href="#"># 開戶</a></li>
+        <li><a href="#"># 儲蓄</a></li>
+      </ul>
+      <p class="note">本文內容僅供參考，各銀行條件與利率請以官方公告為準。</p>
+    </article>
+
+    <div class="read-foot subgrid">
+      <section class="author" aria-label="作者介紹">
+        <div class="avatar" aria-hidden="true">王</div>
+        <div class="author-body">
+          <div class="author-head">
+            <div>
+              <p class="author-name">王大明</p>
+              <p class="author-role">凱基證券首席投資研究員</p>
+            </div>
+            <ul class="author-tags"><li>投資理財</li><li>基金管理</li><li>商業洞察</li></ul>
+          </div>
+          <div class="author-bio-wrap">
+            <p class="author-bio">這裡放專家的介紹或經歷，例如專長領域、從業年資與相關證照。這裡放專家的介紹或經歷，例如專長領域、從業年資與相關證照。這裡放專家的介紹或經歷，例如專長領域、從業年資與相關證照。</p>
+            <button type="button" class="more-btn">顯示更多
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">活存常見問題</h2>
+        <details><summary>活存跟定存差在哪裡？</summary><p>活存可以隨時存取，但利率較低；定存需約定存款期間，利率較高，提前解約時利息通常會打折。</p></details>
+        <details><summary>活存多少錢才有利息？</summary><p>多數銀行設有起息門檻，金額依各銀行規定不同，請以各銀行公告為準。</p></details>
+        <details><summary>活存是什麼意思？</summary><p>活存即「活期存款」，沒有存款期限，可以隨時存入或提領。</p></details>
+        <details><summary>活期存款可以領出來嗎？</summary><p>可以，隨時可透過臨櫃、ATM 或網路銀行提領。</p></details>
+        <details><summary>活存利息有多少 %？</summary><p>各銀行的牌告利率不同，且會隨市場調整，請以各銀行公告為準。</p></details>
+        <details><summary>活存利息多久給一次？</summary><p>多數銀行每半年結算一次，並將利息撥入帳戶。</p></details>
+      </section>
+    </div>
+
+  </section>
+
+  <!-- ===== 列表型 ===== -->
+  <section class="subgrid view" data-view="scan" aria-label="列表型範例" hidden>
+    <h1 class="page-title">產業大白話</h1>
+    <ul class="list subgrid" id="list">
+      <li class="episode subgrid">
+        <div class="ep-info"><h2 class="ep-title">【EP102】產業大白話：Non-Tech產業關稅追蹤！關稅風暴下的傳產選股策略！</h2><time class="ep-date">2025.04.14</time></div>
+        <div class="ep-action"><button class="play" type="button">▶ 播放</button></div>
+      </li>
+      <li class="episode subgrid">
+        <div class="ep-info"><h2 class="ep-title">【EP101】產業大白話：電子硬體產業關稅追蹤！川普政策反覆對台美硬體供應鏈有何影響？！</h2><time class="ep-date">2025.04.14</time></div>
+        <div class="ep-action"><button class="play" type="button">▶ 播放</button></div>
+      </li>
+      <li class="episode subgrid">
+        <div class="ep-info"><h2 class="ep-title">【EP100】產業大白話：DDI 產業鏈大局展望！解析產業成長的長期趨勢！</h2><time class="ep-date">2025.03.31</time></div>
+        <div class="ep-action"><button class="play" type="button">▶ 播放</button></div>
+      </li>
+      <li class="episode subgrid">
+        <div class="ep-info"><h2 class="ep-title">【EP99】產業大白話：冬夜漸暖！記憶體產業即將迎來復甦！？</h2><time class="ep-date">2025.03.06</time></div>
+        <div class="ep-action"><button class="play" type="button">▶ 播放</button></div>
+      </li>
+      <li class="episode subgrid">
+        <div class="ep-info"><h2 class="ep-title">【EP98】產業大白話：美國降息&amp;加州大火&amp;關稅戰！？帶你一次瞭解窗飾產業的成長機會！</h2><time class="ep-date">2025.02.19</time></div>
+        <div class="ep-action"><button class="play" type="button">▶ 播放</button></div>
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<dialog class="cs-dialog" id="cs-dialog" aria-labelledby="cs-title">
+  <div class="cs-head">
+    <h2 class="cs-title" id="cs-title">選擇客服類型</h2>
+    <button type="button" class="cs-close" aria-label="關閉">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <ul class="cs-list">
+    <li>
+      <button type="button" class="cs-item">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2.5"/><path d="M9 16v3l3-3"/><path d="M8 9.5h8M8 12.5h5"/><path d="M4 9H2.5v4H4M20 9h1.5v4H20"/></svg>
+        智能客服
+      </button>
+    </li>
+    <li>
+      <button type="button" class="cs-item">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        語音客服
+      </button>
+    </li>
+  </ul>
+</dialog>
+
+<div class="overlay" aria-hidden="true">
+  <div class="grid">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<script>
+  const body = document.body;
+  const main = document.querySelector("main.grid");
+  const ruleEl = document.getElementById("rule");
+  const desktop = matchMedia("(min-width: 1024px)");
+  const tablet = matchMedia("(min-width: 768px)");
+  const width = el => el.getBoundingClientRect().width;
+  const r = n => Math.round(n);
+
+  const RULES = {
+    form: { name: "填寫型", rule: "手機、平板滿版（撐滿全部欄位）；桌機最寬 570，置中" },
+    read: { name: "閱讀型", rule: "" },
+    scan: { name: "列表型", rule: "撐滿網格，最寬到容器上限 1175" }
+  };
+
+  function layoutText() {
+    if (desktop.matches) return "大版・桌機｜12 欄｜gutter 28｜左右各 7%";
+    if (tablet.matches)  return "中版・平板｜6 欄｜gutter 16｜左右各 4%";
+    return "小版・手機｜4 欄｜gutter 16｜左右各 16px";
+  }
+
+  function nowText(type) {
+    if (type === "form") {
+      const w = width(document.getElementById("form"));
+      return `表單寬 ${r(w)}px${desktop.matches ? "（桌機固定 570）" : "（滿版，撐滿全部欄位）"}`;
+    }
+    if (type === "read") {
+      const p = document.getElementById("body-text");
+      const w = width(p);
+      const fs = parseFloat(getComputedStyle(p).fontSize);
+      const toc = body.dataset.toc === "on";
+      const tocW = toc && desktop.matches ? `｜目錄寬 ${r(width(document.querySelector(".toc")))}px` : "";
+      return `內容寬 ${r(w)}px，每行約 ${Math.floor(w / fs)} 字（${fs}px）${tocW}`;
+    }
+    const w = width(document.getElementById("list"));
+    return `列表寬 ${r(w)}px${w >= 1174 ? "（已達上限 1175）" : ""}`;
+  }
+
+  function readRule() {
+    if (!desktop.matches) return `${body.dataset.toc === "on" ? "目錄收合在內容上方，" : ""}內容、作者與常見問題皆滿版`;
+    return body.dataset.toc === "on"
+      ? "目錄第 1–3 欄（3 欄）＋內容第 4–11 欄（8 欄），作者與常見問題也在內容區"
+      : "標題區、內容、作者與常見問題都置中於第 3–10 欄（8 欄）";
+  }
+
+  function update() {
+    const type = body.dataset.type;
+    ruleEl.innerHTML =
+      `<strong>${RULES[type].name}</strong>：${type === "read" ? readRule() : RULES[type].rule}<br>` +
+      `${layoutText()}｜頁面容器 ${r(width(main))}px<br>` +
+      `<span class="now">目前：${nowText(type)}（視窗 ${window.innerWidth}px）</span>`;
+  }
+
+  /* 切換情境 */
+  document.querySelectorAll("[data-set]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const type = btn.dataset.set;
+      body.dataset.type = type;
+      document.querySelectorAll("[data-set]").forEach(b =>
+        b.setAttribute("aria-pressed", String(b === btn)));
+      document.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== type; });
+      update();
+    });
+  });
+
+  /* 有目錄／無目錄 */
+  document.querySelectorAll("[data-toc-set]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      body.dataset.toc = btn.dataset.tocSet;
+      document.querySelectorAll("[data-toc-set]").forEach(b =>
+        b.setAttribute("aria-pressed", String(b === btn)));
+      update();
+    });
+  });
+
+  /* 目錄：桌機固定展開，平板與手機預設收合 */
+  const tocDetails = document.querySelector(".toc details");
+  const syncToc = () => { tocDetails.open = desktop.matches; };
+  desktop.addEventListener("change", syncToc);
+  syncToc();
+
+  /* 固定位置：Header 與控制列都固定在上方，目錄要排在它們下面 */
+  const control = document.querySelector(".control");
+  let observer;
+  function setStickyTop() {
+    const controlTop = parseFloat(getComputedStyle(control).top);
+    const top = Math.ceil(controlTop + control.offsetHeight + 24);
+    document.documentElement.style.setProperty("--sticky-top", `${top}px`);
+    observeSections(top);
+  }
+
+  /* 目錄：標示目前閱讀的段落 */
+  const tocLinks = [...document.querySelectorAll(".toc a")];
+  function observeSections(top) {
+    if (observer) observer.disconnect();
+    observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        tocLinks.forEach(a =>
+          a.setAttribute("aria-current", String(a.getAttribute("href") === `#${entry.target.id}`)));
+      });
+    }, { rootMargin: `-${top + 8}px 0px -50% 0px` });
+    tocLinks.forEach(a => {
+      const target = document.querySelector(a.getAttribute("href"));
+      if (target) observer.observe(target);
+    });
+  }
+  new ResizeObserver(setStickyTop).observe(control);
+  window.addEventListener("resize", setStickyTop);
+  setStickyTop();
+
+  /* 卡號：每 4、4、4、5 碼自動加上分隔 */
+  const cardNo = document.getElementById("card-no");
+  cardNo.addEventListener("input", () => {
+    const d = cardNo.value.replace(/\D/g, "").slice(0, 17);
+    const parts = [d.slice(0, 4), d.slice(4, 8), d.slice(8, 12), d.slice(12, 17)].filter(Boolean);
+    cardNo.value = parts.join(" - ");
+  });
+
+  /* 有效期限：輸入 4 碼自動變成 MM / YY */
+  const cardExp = document.getElementById("card-exp");
+  cardExp.addEventListener("input", () => {
+    const d = cardExp.value.replace(/\D/g, "").slice(0, 4);
+    cardExp.value = d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2)}` : d;
+  });
+
+  /* 客服彈窗：開啟時把網格疊圖移進彈窗，才能在彈窗上方顯示欄線 */
+  const csDialog = document.getElementById("cs-dialog");
+  const gridOverlay = document.querySelector(".overlay");
+  document.querySelector(".help").addEventListener("click", () => {
+    csDialog.append(gridOverlay);
+    csDialog.showModal();
+  });
+  csDialog.querySelector(".cs-close").addEventListener("click", () => csDialog.close());
+  csDialog.querySelectorAll(".cs-item").forEach(item =>
+    item.addEventListener("click", () => csDialog.close()));
+  csDialog.addEventListener("click", e => {          /* 點擊彈窗外側關閉 */
+    const r = csDialog.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside) csDialog.close();
+  });
+  csDialog.addEventListener("close", () => document.body.append(gridOverlay));
+
+  /* 三選一 */
+  document.querySelectorAll(".option").forEach(opt => {
+    opt.addEventListener("click", () => {
+      opt.parentElement.querySelectorAll(".option").forEach(o =>
+        o.setAttribute("aria-pressed", String(o === opt)));
+    });
+  });
+
+  /* 網格開關 */
+  const gridBtn = document.querySelector(".grid-toggle");
+  function toggleGrid() {
+    const on = body.classList.toggle("show-grid");
+    gridBtn.setAttribute("aria-checked", String(on));
+  }
+  gridBtn.addEventListener("click", toggleGrid);
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, select, textarea")) return;
+    if (e.key === "g" || e.key === "G") toggleGrid();
+  });
+
+  window.addEventListener("resize", update);
+  update();
+</script>
+
+</body>
+</html>

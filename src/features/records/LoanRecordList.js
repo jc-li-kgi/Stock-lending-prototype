@@ -76,7 +76,7 @@ function BorrowList({ loans, open, setOpen, onRepay, onRefinance, onRepayRecords
             cells=${[
               html`
                 <p class="n-body-regular c-primary">${twd(l.balance)}</p>
-                <p class=${'t-body-regular ' + (l.status === LOAN_PENDING ? 'c-warning' : 'c-secondary')}>${l.status}</p>
+                <p class=${'t-body-regular ' + (l.status === LOAN_PENDING ? 'c-caution' : 'c-secondary')}>${l.status}</p>
               `,
               html`<p class="n-body-regular c-primary">${date(l.dueDate)}</p>`,
             ]}

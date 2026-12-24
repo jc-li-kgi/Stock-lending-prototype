@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'ui-kit'
 
 # 要帶過去的樣式（元件與共用規則；各頁面專用的 css 不帶）
-STYLES = ['kgi-overrides.css', 'tokens.css', 'typography.css', 'base.css', 'components.css', 'utilities.css']
+STYLES = ['tokens.css', 'typography.css', 'base.css', 'components.css', 'utilities.css']
 # 元件會用到的底層程式
 LIBS = ['preact.js', 'format.js']
 # 元件裡依賴本專案的 import → 改成 ui-kit 自己的 kit.js
@@ -39,12 +39,14 @@ def copy_tree(src, dst):
 def mobile_frame_css():
     """
     文件頁是電腦寬度，手機預覽框（.mobile-frame）要套用手機版（≤ 768px）的字級與 icon 尺寸：
-      - 字級：kgi-typography-tokens.css 裡 @media (max-width: 768px) 的 auto token
+      - 字級：styles/typography.css 裡 @media (max-width: 768px) 的 --type-* 別名（指向 Guideline 的 mWeb token）
       - icon：tokens.css 的預設值是手機版，@media (min-width: 769px) 才換成電腦版
     """
-    typo = (ROOT / 'One KGI Design Guideline' / 'Typography' / 'kgi-typography-tokens.css').read_text(encoding='utf-8')
+    typo = (ROOT / 'styles' / 'typography.css').read_text(encoding='utf-8')
     m = re.search(r'@media \(max-width: 768px\)\s*\{\s*:root\s*\{(.*?)\}\s*\}', typo, re.S)
-    font_decls = m.group(1).strip() if m else ''
+    if not m:
+        raise SystemExit('styles/typography.css 找不到 @media (max-width: 768px) 的字級別名')
+    font_decls = m.group(1).strip()
     tokens = (ROOT / 'styles' / 'tokens.css').read_text(encoding='utf-8')
     desktop = re.search(r'@media \(min-width: 769px\)\s*\{\s*:root\s*\{(.*?)\}\s*\}', tokens, re.S)
     icon_decls = []

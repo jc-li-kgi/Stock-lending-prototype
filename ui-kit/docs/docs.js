@@ -73,18 +73,23 @@ function Demo({ page, code, children }) {
 
 /* ==================== 開始使用 ==================== */
 const HEAD_CODE = `
-<!-- 1. 網頁字型：中文 思源黑體、英數 Montserrat -->
+<!-- 0. html 設定語系（必加：避免中文出現簡體或日文字形） -->
+<html lang="zh-Hant-TW">
+
+<!-- 1. 網頁字型：預先連線 Google Fonts；載入 Montserrat（英數）與思源黑體（中文）
+        display=swap：字型下載完成前先用系統字，避免畫面空白 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" />
 
 <!-- 2. One KGI Design Guideline token（順序不能換） -->
 <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Color/colors.css" />
+<link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Color/color-states.css" />
 <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Spacing/spacing.css" />
 <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Radius/radius-tokens.css" />
 <link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Shadow/shadow.css" />
-<link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Typography/kgi-typography-tokens.css" />
-<link rel="stylesheet" href="styles/kgi-overrides.css" />   <!-- 手機版字級調整，不要就拿掉 -->
+<link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Typography/kgi-typography.css" />
+<link rel="stylesheet" href="One%20KGI%20Design%20Guideline/Typography/kgi-font-family.css" />
 
 <!-- 3. 元件樣式 -->
 <link rel="stylesheet" href="styles/tokens.css" />
@@ -129,6 +134,23 @@ export const COPY = {
   },
 };
 export function navigate(path) { location.hash = path; } // 換頁方式（有自己的路由就改這裡）
+`;
+
+const FONT_CODE = `
+/* One KGI Design Guideline/Typography/kgi-font-family.css（Guideline 提供，不要在專案裡重寫）
+   字型只在根層定義一次（base.css 的 html, body 使用 --font-sans） */
+:root {
+  /* 英數 Montserrat → 中文思源黑體 → Mac/iPhone 備援蘋方 → Windows 備援正黑體 → 系統字 → sans-serif */
+  --font-sans: "Montserrat",
+               "Noto Sans TC", "PingFang TC", "Microsoft JhengHei",
+               -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-en: "Montserrat", -apple-system, "Helvetica Neue", Arial, sans-serif; /* 純英數 */
+  --font-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; /* 純中文 */
+}
+/* In-App WebView：<html data-platform="ios|android"> 自動改用原生字型（iOS：SF Pro＋蘋方；Android：Roboto＋思源黑體） */
+
+/* base.css */
+html, body { font-family: var(--font-sans); }
 `;
 
 const TYPO_LEVELS = [
@@ -185,7 +207,7 @@ function GettingStarted() {
         <thead><tr><th>資料夾 / 檔案</th><th>內容</th></tr></thead>
         <tbody>
           <tr><td><code>One KGI Design Guideline/</code></td><td>顏色、間距、圓角、陰影、字級 token（唯一來源）</td></tr>
-          <tr><td><code>styles/</code></td><td>字級調整（kgi-overrides）、字級 class、元件樣式、文字顏色工具 class</td></tr>
+          <tr><td><code>styles/</code></td><td>字級 class、元件樣式、文字顏色工具 class</td></tr>
           <tr><td><code>assets/icons/</code></td><td>所有 icon</td></tr>
           <tr><td><code>src/components/</code></td><td>元件（從 <code>index.js</code> 統一 import）</td></tr>
           <tr><td><code>src/kit.js</code></td><td>新專案要改的設定：預設文字、Toast、換頁</td></tr>
@@ -196,7 +218,7 @@ function GettingStarted() {
 
     <${Section} id="install" title="安裝與設定" desc="把整個 ui-kit 資料夾複製到新專案，依序完成下面幾步。">
       <ol class="docs-list t-body-regular">
-        <li>在 <code class="docs-inline-code">${'<head>'}</code> 依序載入字型與 CSS（順序很重要：Guideline → kgi-overrides → tokens → typography → base → components → 你的頁面 css → utilities）。</li>
+        <li>在 <code class="docs-inline-code">${'<head>'}</code> 依序載入字型與 CSS（順序很重要：Guideline → tokens → typography → base → components → 你的頁面 css → utilities）。</li>
         <li>用 <code class="docs-inline-code">type="module"</code> 的 script 從 <code class="docs-inline-code">src/components/index.js</code> import 元件。</li>
         <li>依需要修改 <code class="docs-inline-code">src/kit.js</code>。</li>
         <li>用本機伺服器開啟（例如 <code class="docs-inline-code">python3 -m http.server 8080</code>），直接點開 html 檔案 module 會無法載入。</li>
@@ -211,12 +233,21 @@ function GettingStarted() {
 
     <${Section} id="typography" title="字體規範" desc="所有裝置都用網頁字型；字級全部用 class，不在 CSS 寫 font-size / font-weight。">
       <ul class="docs-list t-body-regular">
-        <li><b>字型</b>：中文 思源黑體（Noto Sans TC）、英數 Montserrat，堆疊在 <code class="docs-inline-code">--font-base</code>：<code class="docs-inline-code">"Montserrat", "Noto Sans TC", sans-serif</code>。</li>
+        <li><b>設定原則</b>：全站只在根層設定一次字型（<code class="docs-inline-code">--font-sans</code>）：英數字型放第一順位、中文字型放第二順位，遇到中文時系統自動改用下一個字型。<b class="c-caution">元件、頁面請不要個別指定字體。</b></li>
         <li><b>中文用 <code class="docs-inline-code">.t-*</code>，金額、百分比、日期、帳號用 <code class="docs-inline-code">.n-*</code></b>；中英混排（例如「可借款金額 TWD 10,000」）用 <code class="docs-inline-code">.t-*</code>。只要內容是中文就用 .t-*，即使 Figma 標成 EN 樣式。</li>
         <li><b>響應式</b>：畫面寬度 ≤ 768px 為手機版（mWeb）、${'>'} 768px 為網頁版（Web），class 會自動切換，不需要另外寫。</li>
-        <li><b>手機版調整</b>（styles/kgi-overrides.css）：Body 16、Caption 14、Subtitle 18；Body-R、Subtitle-R 英數字重 500。新專案要照 Guideline 原值就不要載入這個檔案。</li>
-        <li><b>顏色</b>用 <code class="docs-inline-code">.c-*</code>：c-primary、c-secondary、c-tertiary、c-active、c-negative、c-warning、c-ascend（漲）、c-descend（跌）、c-disabled。</li>
+        <li><b>顏色</b>用 <code class="docs-inline-code">.c-*</code>：c-primary、c-secondary、c-tertiary、c-active、c-caution（錯誤 / 警示，紅）、c-positive（成功，綠）、c-ascend（漲）、c-descend（跌）、c-disabled。</li>
       </ul>
+      <table class="docs-table t-body-regular">
+        <thead><tr><th>平台</th><th>中文</th><th>英文與數字</th></tr></thead>
+        <tbody>
+          <tr><td>Web</td><td>思源黑體（Noto Sans TC）</td><td>Montserrat</td></tr>
+          <tr><td>iOS 原生</td><td>蘋方（PingFang TC）</td><td>SF Pro</td></tr>
+          <tr><td>Android 原生</td><td>思源黑體（Noto Sans CJK TC）</td><td>Roboto</td></tr>
+          <tr><td>In-App WebView</td><td colspan="2">優先跟隨所在平台的原生字型（App 在 <code>${'<html>'}</code> 加 data-platform）</td></tr>
+        </tbody>
+      </table>
+      <${Code} code=${FONT_CODE} />
       <${TypographyTable} />
       <${Code} code=${`
 <p class="t-headline c-primary">股票借貸，存股變現金</p>
@@ -302,7 +333,7 @@ const COMPONENTS = [
   },
   {
     id: 'tag', name: 'Tag', group: '基礎', platform: 'both',
-    desc: '狀態標籤：default（淺藍底）、warning（橘框）、info（淺藍框）、highlight（藍框，對帳單類型）。',
+    desc: '狀態標籤：default（淺藍底）、warning（紅框，Guideline：Tag/Caution）、info（淺藍框）、highlight（藍框，對帳單類型）。',
     Preview: () => html`<div class="docs-row"><${Tag}>撥款中<//><${Tag} variant="warning">即將到期<//><${Tag} variant="info">經驗一<//><${Tag} variant="highlight">借款<//></div>`,
     code: `
 <@{Tag}>撥款中<//>
@@ -370,7 +401,7 @@ const COMPONENTS = [
   },
   {
     id: 'summarycard', name: 'SummaryCard', group: '資料顯示', platform: 'both',
-    desc: '摘要卡。overview（大數字在標題下、內距 16）／ flow（大數字同一行、內距 24）。rows 第 3 個值 warning = 整列橘字。',
+    desc: '摘要卡。overview（大數字在標題下、內距 16）／ flow（大數字同一行、內距 24）。rows 第 3 個值 warning = 整列紅字（Caution）。',
     Preview: () => html`<div class="docs-pad" style="display:flex;flex-direction:column;gap:var(--spacing-16)">
       <${SummaryCard} label="整戶維持率" value="405%" rows=${[['擔保品市值', 'TWD 1,621,300'], ['即將到期金額', 'TWD 240,000', 'warning']]}
         actions=${html`<${Button} variant="text">提升可借總額<//><${Button} variant="capsule">再借一筆<//>`} onBell=${toast('通知')} />
@@ -449,7 +480,7 @@ const COMPONENTS = [
   },
   {
     id: 'statgroup', name: 'StatGroup', group: '資料顯示', platform: 'both',
-    desc: '並排的大數字，highlight = 橘色強調；單位中文 / 英文自動判斷字級。',
+    desc: '並排的大數字，highlight = Caution 色強調；單位中文 / 英文自動判斷字級。',
     Preview: () => html`<div class="docs-pad"><${StatGroup} items=${[{ label: '預估庫存可借貸', value: '106', unit: '萬', highlight: true }, { label: '預估每日利息', value: '82', unit: 'TWD' }]} /></div>`,
     code: `<@{StatGroup} items=@{[{ label: '預估庫存可借貸', value: '106', unit: '萬', highlight: true }, { label: '預估每日利息', value: '82', unit: 'TWD' }]} />`,
   },
@@ -674,15 +705,15 @@ const COMPONENTS = [
   },
   {
     id: 'bottomnav', name: 'BottomNav', group: '版面', platform: 'mobileOnly',
-    desc: 'App 底部導覽（固定在畫面底部）。新專案傳入自己的 items；長按「更多」2 秒的行為用 onMoreLongPress 設定（null 關閉）。',
+    desc: 'App 底部導覽（固定在畫面底部）。新專案傳入自己的 items；連續點兩下「更多」的行為用 onMoreDoubleTap 設定（null 關閉）。',
     page: true,
     Preview: () => html`<div class="page"><div class="docs-pad" style="padding-top:var(--spacing-16)"><p class="t-body-regular c-secondary">頁面內容…</p></div>
-      <${BottomNav} active="mine" onMoreLongPress=${() => showToast('長按「更多」')} /></div>`,
+      <${BottomNav} active="mine" onMoreDoubleTap=${() => showToast('連續點兩下「更多」')} /></div>`,
     code: `
 <@{BottomNav}
   active="mine"
   items=@{[{ key: 'mine', label: '我的', to: '/home', icon: html\`<@{Icon} name="nav-rate.svg" size=@{20} tint />\` }, …]}
-  onMoreLongPress=@{null}
+  onMoreDoubleTap=@{null}
 />`,
   },
 

@@ -12,7 +12,8 @@
   - 間距 `var(--spacing-N)`，N 只有 0/2/4/8/12/16/20/24/28/32/40/48/60/80
   - 圓角 `var(--radius-none|xs|small|medium|full)`（0/1/3/6/100px）；卡片用 `medium`，膠囊按鈕 / Tag 用 `full`
   - **滿版卡片（貼齊畫面左右）不用圓角**：加 `.card--full`（FeeCard 傳 `full`）；左右有留邊的卡片才用 `.card`（6px）
-  - 陰影：藍底（Surface Blue）上的卡片用 `--shadow-basic`；白底上的浮層、Dialog、Bottom Sheet、Toast、導覽列用 `--shadow-popover`；未選取 / 停用用 `--shadow-light`
+  - 陰影（Guideline 2026-12 版，依元件類型、不再依底色）：Card、List、Banner 用 `--shadow-basic`；Dialog、Dropdown、Bottom Sheet（Half screen modal）、Toast、上下導覽列、Floating bottom（StickyFooter）用 `--shadow-popover`；未選取的選擇器用 `--shadow-light`。例外：往上滑固定住的頁首 / 頁籤 / 步驟條維持 `--shadow-light`（依 Figma）
+  - 狀態色：Guideline 已移除 Warning（橘）與 Negative，錯誤 / 警示 / 審核中等提醒一律用 Caution（`--color-content-semantic-caution`、`.c-caution`、Tag 外框 `--color-content-tag-caution`）；成功用 Positive（`.c-positive`）
 - **文字只能用 class**：`styles/typography.css` 的 `.t-*`（中文）、`.n-*`（英文 / 數字），不要在 CSS 寫 font-size。
   - 層級：`display-l/m/s`、`headline`（頁面主標）、`title`（區塊標題 / 大數字）、`subtitle-bold`（卡片標題、頁首標題、主要按鈕）、`subtitle-regular`（清單項目、輸入值）、`body-bold`（欄位標題、重點）、`body-regular`（內文、標籤、Tab）、`caption-regular`（輔助說明、欄位下方提示）
   - 金額、百分比、日期、帳號用 `.n-*`；中文標籤用 `.t-*`；中英混排（如「可借款金額 TWD 10,000」）用 `.t-*`
@@ -21,10 +22,10 @@
   - Guideline 沒有 4px 圓角 → 用 `--radius-small`（3px）
   - KGIB（凱基銀行）專用字級（16px 內文、18px 按鈕等）不用於本專案 → 改用證券的對應層級
   - Figma 稿與 Guideline 衝突時以 Guideline 為準，並列出差異請使用者確認
-- **與 Guideline 不同的調整**只能寫在 `styles/kgi-overrides.css`（覆寫 token，不改 Guideline 檔案）。目前內容：手機版（≤768px）Body 16 / Caption 14 / Subtitle 18，Body-R 與 Subtitle-R 英數字重 500；修正 `--color-grey-0-30`（Guideline 匯出時少了 30% 透明度）。
-- `styles/tokens.css` 只放 Guideline 沒有的東西：互動狀態色、字型堆疊、版面寬度。
+- **與 Guideline 不同的調整**只能寫在 `styles/kgi-overrides.css`（覆寫 token，不改 Guideline 檔案；在 `index.html` 緊接 Guideline 之後載入）。目前沒有任何覆寫，檔案已移除：字級完全依 Guideline 2026-12 版（手機 Body 16、Subtitle 18、Caption 13）。
+- `styles/tokens.css` 只放 Guideline 沒有的東西：遮罩、icon 尺寸、版面寬度。
 - 工具 class（`.c-*` 文字顏色、`.nowrap`）放 `styles/utilities.css`，必須在 `index.html` 最後載入，才能覆蓋元件預設色。新增 CSS 檔要放在它前面。
-- 按下 / hover 色依 `Color/color-state-utils.ts` 規則預先算好放 `tokens.css`；停用狀態用 `--color-content-general-disabled` / `--color-container-general-disabled`。
+- hover 色用 Guideline 的 `Color/color-states.css`（`--color-*-hover`，例如 `--color-container-general-active-primary-hover`），手機按下（`:active`）沿用同一個色；hover 一律包在 `@media (hover: hover)` 裡。停用狀態用 `--color-content-general-disabled` / `--color-container-general-disabled`。
 
 ### Icon 尺寸（文字＋icon）
 
@@ -61,8 +62,8 @@
 ## 字型與響應式字級
 
 - 這是網頁，一律依 Guideline 的**網頁規則**，不模擬 iOS / Android App 的字級。
-- **字型（全站字體規範）**：Web 中文思源黑體（Noto Sans TC）、英數 Montserrat，在 `index.html` 從 Google Fonts 載入（`<html lang="zh-Hant-TW">` 必加）。全站只在根層（`base.css`）用 `tokens.css` 的 `--font-sans` 設定一次，英數字型第一順位、中文第二順位；**元件、頁面不要個別指定字體**。`--font-en`（純英數）、`--font-tc`（純中文）只在確定不混排時用。In-App WebView 由 App 在 `<html>` 加 `data-platform="ios|android"`，自動改用原生字型（iOS：SF Pro＋蘋方；Android：Roboto＋思源黑體）。
-- 字級：`typography.css` 只用 `--kgi-font-auto-*`；畫面寬度 > 768px 為 Web、≤ 768px 為 mWeb（含 `kgi-overrides.css` 的調整）。單位 rem。
+- **字型（全站字體規範）**：Web 中文思源黑體（Noto Sans TC）、英數 Montserrat，在 `index.html` 從 Google Fonts 載入（`<html lang="zh-Hant-TW">` 必加）。全站只在根層（`base.css`）用 Guideline `Typography/kgi-font-family.css` 的 `--font-sans` 設定一次，英數字型第一順位、中文第二順位；**元件、頁面不要個別指定字體**。`--font-en`（純英數）、`--font-tc`（純中文）只在確定不混排時用。In-App WebView 由 `index.html` 依 User-Agent（`KGIApp/ios|android`）或 App 在 `<html>` 加 `data-platform="ios|android"`，自動改用原生字型（iOS：SF Pro＋蘋方；Android：Roboto＋思源黑體）。
+- 字級：Guideline `Typography/kgi-typography.css`（`--font-{階級}-{web|mweb}-{tc|en}-{size|weight|line-height}`）。`typography.css` 定義響應式別名 `--type-{class}-{tc|en}-{size|weight|lh}`：畫面寬度 > 768px 指向 Web、≤ 768px 指向 mWeb。元件 CSS 需要字級 / 行高時用 `--type-*`。單位 rem。
 - 不提供手動切換字型或字級。
 
 ## 程式結構規則
@@ -105,7 +106,7 @@
 - 摘要卡「提升可借總額」走 `raiseLimit` 流程（步驟同匯入擔保品）：和首次借款一樣，「僅可用於提升維持率」的標的不能勾選；其他入口的匯入擔保品（`collateralIn`）仍可勾選。
 - 任務庫存不含凱基金（2883，只留在試算選股清單）。
 - 確認資料頁的送出按鈕一律用 `COPY.common.submit`（確認送出）。
-- 剛送出的借款狀態是「借款審核中」（`calc.js` 的 `LOAN_PENDING`）：借款紀錄狀態用橘字（`c-warning`），列下方右側「取消申請」膠囊按鈕（未開放）。T3 帶到 T4～T7 的借款改成已撥款。借款確認頁、匯入擔保品確認頁的擔保品明細與介紹頁常見問題都預設收合。
+- 剛送出的借款狀態是「借款審核中」（`calc.js` 的 `LOAN_PENDING`）：借款紀錄狀態用紅字（`c-caution`；Guideline 已移除 Warning 橘），列下方右側「取消申請」膠囊按鈕（未開放）。T3 帶到 T4～T7 的借款改成已撥款。借款確認頁、匯入擔保品確認頁的擔保品明細與介紹頁常見問題都預設收合。
 - 新頁面要在 `src/routes.js` 註冊。
 - 選擇還款方式的「借新還舊」：只有展延 2 次的借款才顯示（沒指定借款時，有任何一筆即將到期且展延已滿才顯示），選了進 `refinance` 流程。
 - 還款：借款紀錄到期前 `DUE_SOON_DAYS`（20）天顯示即將到期＋展延 / 還款；還款 → 選擇還款方式（`features/repay/RepayMethodSheet`，由專區 shell 與明細頁放置；專區快捷功能「還款」也會開啟）→ `cashRepay` 流程，送出 `repay()`；試算在 `calc.js` 的 `repayPlan`。第 1 步還款額度選「全部」時（Figma 1804:116463）不顯示金額輸入與還款後維持率，改為「預估扣款」大金額（AmountHero，= 本金＋利息＋手續費）＋還款本金、利息、借款手續費、扣款帳號、餘額。

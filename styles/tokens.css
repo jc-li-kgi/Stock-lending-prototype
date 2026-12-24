@@ -6,37 +6,18 @@
  *   Spacing/spacing.css         --spacing-*
  *   Radius/radius-tokens.css    --radius-*
  *   Shadow/shadow.css           --shadow-*
- *   Typography/kgi-typography-tokens.css  --kgi-font-*
+ *   Color/color-states.css      --color-*-hover（Hover 色，由 Guideline 預先算好）
+ *   Typography/kgi-typography.css  --font-{階級}-{web|mweb}-{tc|en}-*
+ *   Typography/kgi-font-family.css --font-sans / --font-en / --font-tc（全站字體堆疊）
  *
- * 這個檔案只放 Guideline 沒有、但 App 需要的東西：字型堆疊、互動狀態色、版面寬度。
+ * 這個檔案只放 Guideline 沒有、但 App 需要的東西：遮罩、icon 尺寸、版面寬度。
  * 不要在這裡重新定義 Guideline 已有的顏色或數值。
  */
 
 :root {
-  /* ---------- 互動狀態色（Guideline › Color › color-state-utils.ts 規則預先算好） ----------
-     Brightness ≥ 87% → −5%；其他 → +10%                                                  */
-  --color-container-general-active-primary-hover: #004EC6;    /* #0044AD (B 68%) → +10% */
-  --color-container-general-active-secondary-hover: #D1DEF2;  /* #DCEAFF (B 100%) → −5% */
-  --color-surface-white-hover: #F2F2F2;                        /* #FFFFFF (B 100%) → −5% */
-
-  /* ---------- 遮罩（Guideline：Surface/Blue-75「遮罩背景」） ---------- */
-  /* 選單選中項的淡藍底（Figma：container/general/option-selected-blue，Guideline 尚無此 token） */
-  --color-container-general-option-selected-blue: var(--color-sky-blue-0);
+  /* ---------- 遮罩（Guideline 2026-12：Surface/Blue-75「遮罩背景」= navy-600d 75%） ---------- */
   --overlay-blur: 4px;          /* 對話框遮罩的背景模糊（Figma Dialog 背景） */
-  --color-overlay: color-mix(in srgb, var(--color-surface-blue-75) 75%, transparent);
-
-  /* ---------- 字型（全站字體規範：因應平台變化字型規則） ----------
-     全站只在根層（base.css 的 html, body）設定一次：英數字型放第一順位、中文字型放第二順位，
-     遇到中文時瀏覽器自動改用下一個字型。元件、頁面不要個別指定字體。                          */
-
-  /* 一般情境：中英文混排時由瀏覽器逐字元判斷，自動分流至對應字體
-     英數 Montserrat → 英文系統字（Montserrat 載入失敗時的備援）→ 中文思源黑體 → Mac 備援蘋方 → Windows 備援正黑體 → 系統字 */
-  --font-sans: "Montserrat", -apple-system, "Helvetica Neue", Arial,
-               "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  /* 僅限確定整個元素不會與中文混排的純英數情境（例如純數字金額、英文品牌字） */
-  --font-en: "Montserrat", -apple-system, "Helvetica Neue", Arial, sans-serif;
-  /* 僅限確定整個元素不會與英文混排的純中文情境 */
-  --font-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --color-overlay: var(--color-surface-blue-75);
 
   /* ---------- Icon 尺寸與文字層級（Guideline › Icon：尺寸與間距應用） ----------
      用在 text button、下拉選單、ⓘ 等「文字＋icon」；手機 ≤768px / 電腦 >768px（同字級斷點）
@@ -63,14 +44,4 @@
     --icon-size-body: 20px;
     --icon-size-subtitle: 24px;
   }
-}
-
-/* ---------- In-App WebView：優先跟隨所在平台的原生字型（App 需在 <html> 加 data-platform） ---------- */
-/* WebView iOS：英數 SF Pro → 中文蘋方 → 系統字 */
-html[data-platform="ios"] {
-  --font-sans: -apple-system, "PingFang TC", sans-serif;
-}
-/* WebView Android：英數 Roboto → 中文系統思源黑體 → 雲端思源黑體 → 系統字 */
-html[data-platform="android"] {
-  --font-sans: Roboto, "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
 }

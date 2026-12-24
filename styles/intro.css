@@ -66,7 +66,7 @@
   flex-direction: column;
   gap: var(--spacing-24);
   padding: var(--spacing-24) var(--spacing-16);
-  box-shadow: var(--shadow-popover);
+  box-shadow: var(--shadow-basic); /* Guideline 2026-12：Card 一律 Basic */
 }
 
 /* 股票借貸是什麼？（淺藍卡） */

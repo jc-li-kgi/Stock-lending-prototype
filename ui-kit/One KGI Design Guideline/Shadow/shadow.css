@@ -1,28 +1,30 @@
 /**
  * Shadow / Elevation Design Tokens
- * 來源：Figma Shadow effect styles（light / basic / popover）
- * 對應文件：Shadow_陰影規範.md
+ * 來源：Figma MDS_Foundation 陰影 Shadow（2026.10 更新）
+ *       https://www.figma.com/design/FJXqf9mYYqclahNPGXYzR3/MDS_Foundation?node-id=65-8915
+ * 對應文件：shadow-guideline.md
+ * 最後同步：2026-12-24
  *
  * 核心原則：陰影大小反映高度（Elevation）。
- * 表面越高，blur radius / offset-y / 不透明度越大；表面越低，數值越小。
- * light → basic → popover 為由低至高的三個層級，數值同步遞增。
+ * 更高的表面有較大的陰影，較低的表面有較小的陰影。
+ * light → basic → popover 為由低至高的三個層級。
  *
- * 草擬版，尚未經設計負責人審核，正式採用前請與 Figma 元件庫最新版本核對。
+ * 陰影值為固定參數，不可任意調動變量。
+ * 顏色 #0044AD；8 位數色碼末兩碼為不透明度：05 ≈ 2%、0a ≈ 4%、14 ≈ 8%。
  */
 
 :root {
-  /* Light — 最低層級。用於未選取 / 停用狀態等極輕微的區隔，不作為互動強調。 */
+  /* Shadow 1：Light — X 0 / Y 1 / Spread 0 / Blur 8 / Opacity 2% */
   --shadow-light: 0px 1px 8px 0px #0044ad05;
 
-  /* Basic — 基礎層級。用於 Card、List、Sheet、Banner 等內容容器，最常用的層級。 */
+  /* Shadow 2：Basic — X 0 / Y 2 / Spread 0 / Blur 12 / Opacity 4% */
   --shadow-basic: 0px 2px 12px 0px #0044ad0a;
 
-  /* PopOver — 最高層級。用於 Dialog、Dropdown、Floating Button 等需聚焦的浮動元件。 */
+  /* Shadow 3：Popover — X 0 / Y 4 / Spread 0 / Blur 16 / Opacity 8% */
   --shadow-popover: 0px 4px 16px 0px #0044ad14;
 }
 
-/* 使用範例
-.card            { box-shadow: var(--shadow-basic); }
-.dialog          { box-shadow: var(--shadow-popover); }
-.currency-select--unselected { box-shadow: var(--shadow-light); }
+/* 使用範例（適用情境見 shadow-guideline.md）
+.card   { box-shadow: var(--shadow-basic); }
+.dialog { box-shadow: var(--shadow-popover); }
 */

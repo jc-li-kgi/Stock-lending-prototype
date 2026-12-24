@@ -48,7 +48,7 @@ export function CollateralHistory({ records = [] }) {
               align=${ALIGN}
               cells=${[
                 html`<${StockName} name=${stock.name} code=${r.code} />`,
-                html`<p class=${'t-body-regular ' + (r.status === '失敗' ? 'c-negative' : 'c-primary')}>${r.status}</p>`,
+                html`<p class=${'t-body-regular ' + (r.status === '失敗' ? 'c-caution' : 'c-primary')}>${r.status}</p>`,
                 html`
                   <p class="t-body-regular c-primary">${r.type}</p>
                   <p class="t-body-regular c-primary nowrap">${t.lots(num(r.lots))}</p>

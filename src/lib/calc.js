@@ -144,7 +144,7 @@ export function daysUntil(isoDate) {
 /** 即將到期的天數門檻 */
 export const DUE_SOON_DAYS = 20;
 
-/** 剛送出、尚未撥款的借款狀態（借款紀錄顯示橘字＋「取消申請」） */
+/** 剛送出、尚未撥款的借款狀態（借款紀錄顯示紅字（Caution）＋「取消申請」） */
 export const LOAN_PENDING = '借款審核中';
 
 /** 是否即將到期（到期前 DUE_SOON_DAYS 天內，含當天） */
