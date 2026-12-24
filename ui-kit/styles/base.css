@@ -5,7 +5,7 @@ html, body {
   padding: 0;
   background: var(--color-navy-0); /* 桌機預覽時手機框外的底色 */
   color: var(--color-content-general-primary);
-  font-family: var(--font-base);
+  font-family: var(--font-sans); /* 全站唯一一次指定字型 */
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -27,7 +27,7 @@ img { display: block; }
   margin: 0 auto;
   padding-top: env(safe-area-inset-top);
   background: var(--color-surface-blue);
-  overflow-x: hidden;
+  overflow-x: clip; /* 不用 hidden：hidden 會讓頁首的 position: sticky 失效 */
 }
 .page--white { background: var(--color-surface-white); }
 

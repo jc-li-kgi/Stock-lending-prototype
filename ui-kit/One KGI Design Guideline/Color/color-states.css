@@ -1,0 +1,71 @@
+/**
+ * MDS_Foundation — Color State Tokens（Hover）
+ * ⚠ 此檔案由 generate-states.ts 自動產生，請勿手動修改。
+ *   colors.css 或 Hover 規則更新後，請執行：
+ *   node --experimental-strip-types generate-states.ts
+ * 產生日期：2026-12-24
+ *
+ * 規則（依原色 HSB Brightness 調整，詳見 color-state-utils.ts）：
+ *   Light Mode： ≤32% → +10%｜33~86% → −10%｜≥87% → −5%
+ *   Dark  Mode： ≤32% → +15%｜33~86% → +10%｜≥87% → −15%
+ *
+ * 範圍：只提供可點擊元件使用的容器色 / 文字色。
+ *       半透明色同樣依規則調整 RGB 的 Brightness，透明度維持不變；
+ *       實際看到的顏色會受底下的背景影響，請在實際畫面上確認效果。
+ *       手機觸控的按下狀態（press）不在此檔，依元件另行定義。
+ *
+ * 使用方式：
+ *   需同時引入 colors.css 與 color-states.css。
+ *   hover 樣式一律包在 @media (hover: hover) 裡，只在有滑鼠的裝置生效，
+ *   避免手機點擊後 hover 色卡住。
+ *
+ *   .btn-primary {
+ *     background: var(--color-container-general-active-primary);
+ *   }
+ *   @media (hover: hover) {
+ *     .btn-primary:hover {
+ *       background: var(--color-container-general-active-primary-hover);
+ *     }
+ *   }
+ *
+ *   Disabled 不使用 hover，直接改用：
+ *     --color-container-general-disabled / --color-content-general-disabled
+ */
+
+/* ======================================================================
+   Light Mode（預設）
+   ====================================================================== */
+:root {
+  --color-container-general-active-primary-hover: #003A94;  /* 主要按鈕｜原色 #0044AD */
+  --color-container-general-active-secondary-hover: #D1DEF2;  /* 膠囊型按鈕、次級資訊元件｜原色 #DCEAFF */
+  --color-container-general-active-corporate-hover: #032861;  /* 官網主要按鈕｜原色 #04327A */
+  --color-container-general-filter-active-blue-hover: #D1DEF2;  /* 複合型篩選器、膠囊型 Tab（未選擇）｜原色 #DCEAFF */
+  --color-container-general-filter-inactive-white-hover: #F2F2F2;  /* 條件展開篩選器（未選擇）｜原色 #FFFFFF */
+  --color-container-general-filter-inactive-grey-hover: #E8E8E8;  /* 進階篩選條件（未選擇）｜原色 #F6F6F6 */
+  --color-container-general-light-active-hover: #F2F2F2;  /* 膠囊型 Tab（已選擇）｜原色 #FFFFFF */
+  --color-container-general-light-active-blue-hover: #D1DEF2;  /* 卡片展開按鈕、篩選器（已選擇）｜原色 #DCEAFF */
+  --color-container-card-white-hover: #F2F2F2;  /* 卡片｜原色 #FFFFFF */
+  --color-container-card-blue-hover: #E6EAF2;  /* 卡片｜原色 #F2F6FF */
+  --color-container-card-yellow-hover: #F2EDE6;  /* 卡片｜原色 #FEF8F1 */
+  --color-container-card-grey-hover: #E8E8E8;  /* 卡片｜原色 #F6F6F6 */
+  --color-content-general-active-hover: #003A94;  /* Text Button、文字型 Tab｜原色 #0044AD */
+}
+
+/* ======================================================================
+   Dark Mode
+   ====================================================================== */
+[data-theme="dark"] {
+  --color-container-general-active-primary-hover: #1465D9;  /* 主要按鈕｜原色 #1877FF */
+  --color-container-general-active-secondary-hover: #1465D9;  /* 膠囊型按鈕、次級資訊元件｜原色 #1877FF */
+  --color-container-general-active-corporate-hover: #1465D9;  /* 官網主要按鈕｜原色 #1877FF */
+  --color-container-general-filter-active-blue-hover: #2E4873;  /* 複合型篩選器、膠囊型 Tab（未選擇）｜原色 #1F304D */
+  --color-container-general-filter-inactive-white-hover: #2E4873;  /* 條件展開篩選器（未選擇）｜原色 #1F304D */
+  --color-container-general-filter-inactive-grey-hover: rgba(93, 115, 173, 0.5);  /* 進階篩選條件（未選擇）｜原色 rgba(79, 98, 148, 0.5)（半透明，透明度不變） */
+  --color-container-general-light-active-hover: #5D73AD;  /* 膠囊型 Tab（已選擇）｜原色 #4F6294 */
+  --color-container-general-light-active-blue-hover: #5D73AD;  /* 卡片展開按鈕、篩選器（已選擇）｜原色 #4F6294 */
+  --color-container-card-white-hover: #2E4873;  /* 卡片｜原色 #1F304D */
+  --color-container-card-blue-hover: rgba(93, 115, 173, 0.5);  /* 卡片｜原色 rgba(79, 98, 148, 0.5)（半透明，透明度不變） */
+  --color-container-card-yellow-hover: rgba(93, 115, 173, 0.5);  /* 卡片｜原色 rgba(79, 98, 148, 0.5)（半透明，透明度不變） */
+  --color-container-card-grey-hover: rgba(93, 115, 173, 0.5);  /* 卡片｜原色 rgba(79, 98, 148, 0.5)（半透明，透明度不變） */
+  --color-content-general-active-hover: #4280D9;  /* Text Button、文字型 Tab｜原色 #4E97FF */
+}

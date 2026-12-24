@@ -5,7 +5,7 @@ import { Icon } from './Icon.js';
 /**
  * <SummaryCard
  *   label="整戶維持率" value="285%"
- *   rows=${[['擔保品市值', 'TWD 5,700,000'], ['即將到期金額', 'TWD 1,000,000', 'warning'], …]}   ← 第 3 個值 warning = 整列橘字
+ *   rows=${[['擔保品市值', 'TWD 5,700,000'], ['即將到期金額', 'TWD 1,000,000', 'warning'], …]}   ← 第 3 個值 warning = 整列紅字（Guideline：Caution）
  *   actions=${html`<Button …/>…`}
  *   onBell=${…}                 ← 右上角通知鈴（不給就不顯示）
  *   variant="overview"          ← overview：大數字在標題下方、內距 16（資訊瀏覽）

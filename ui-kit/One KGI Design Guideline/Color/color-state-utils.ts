@@ -4,15 +4,21 @@
  * 依 KGI Design Guideline 實作兩種互動色狀態：
  *
  * 1. Hover：不額外定義色票，改由容器色 / 文字色的原始色值，
- *    以 HSB 色彩空間調整 Brightness (亮度) 自動推算：
+ *    以 HSB 色彩空間調整 Brightness (亮度) 自動推算。Light / Dark 兩種模式規則不同：
+ *
+ *    Light Mode：
  *      - 原始 Brightness ≤ 32%        → Brightness + 10%
- *      - 33% ≤ 原始 Brightness ≤ 86%  → Brightness - 10%
+ *      - 33% ≤ 原始 Brightness ≤ 86%  → Brightness − 10%
  *      - 原始 Brightness ≥ 87%        → Brightness − 5%
- *    （前兩條規則實際結果相同，可合併為「< 87% 一律 +10%，否則 −5%」）
+ *
+ *    Dark Mode：
+ *      - 原始 Brightness ≤ 32%        → Brightness + 15%
+ *      - 33% ≤ 原始 Brightness ≤ 86%  → Brightness + 10%
+ *      - 原始 Brightness ≥ 87%        → Brightness − 15%
  *
  * 2. Disabled：不做運算，統一改用固定的語意化 token
- *      - 容器色 → Surface/Disabled
- *      - 文字色 → Content/Disabled
+ *      - 容器色 → Container/General/Disabled（--color-container-general-disabled）
+ *      - 文字色 → Content/General/Disabled（--color-content-general-disabled）
  *
  * 使用時機建議：
  * - Hover 色因為是「運算結果」，建議在 build time（例如 Style Dictionary
@@ -101,25 +107,50 @@ function rgbToHex(r: number, g: number, b: number): string {
 
 // ---------- Hover 規則 ----------
 
+export type ColorMode = "light" | "dark";
+
 /**
- * 依 MDS Hover 規則調整 Brightness：
- * - Brightness >= 87 → -5%
- * - 其他（含 <=32 與 33-86）→ +10%
- * 結果 clamp 在 0-100 之間。
+ * 依 MDS Hover 規則調整 Brightness，Light / Dark 兩模式規則不同：
+ *
+ * Light Mode：
+ * - Brightness <= 32       → +10%
+ * - 33 <= Brightness <= 86 → -10%
+ * - Brightness >= 87       → -5%
+ *
+ * Dark Mode：
+ * - Brightness <= 32       → +15%
+ * - 33 <= Brightness <= 86 → +10%
+ * - Brightness >= 87       → -15%
+ *
+ * 判斷區間前，Brightness 先四捨五入為整數，與 Figma 色彩面板顯示的
+ * HSB 數值一致（例：#DD4F2C 實際 86.67%，Figma 顯示 87% → 套用 ≥ 87% 規則）。
+ * 調整量為「百分點」（例：68% − 10 → 58%），結果 clamp 在 0-100 之間。
  */
-function adjustHoverBrightness(brightness: number): number {
-  const delta = brightness >= 87 ? -5 : 10;
-  return Math.max(0, Math.min(100, brightness + delta));
+function adjustHoverBrightness(brightness: number, mode: ColorMode): number {
+  const b = Math.round(brightness);
+  let delta: number;
+  if (mode === "dark") {
+    if (b <= 32) delta = 15;
+    else if (b >= 87) delta = -15;
+    else delta = 10;
+  } else {
+    if (b <= 32) delta = 10;
+    else if (b >= 87) delta = -5;
+    else delta = -10;
+  }
+  return Math.max(0, Math.min(100, b + delta));
 }
 
 /**
  * 輸入任一容器色或文字色的 HEX，回傳對應的 Hover HEX。
  * 只調整 Brightness，Hue / Saturation 保持不變。
+ * @param hex 原始色碼
+ * @param mode 目前所在的色彩模式，預設 "light"；Dark Mode 頁面請傳入 "dark"
  */
-export function getHoverColor(hex: string): string {
+export function getHoverColor(hex: string, mode: ColorMode = "light"): string {
   const { r, g, b } = hexToRgb(hex);
   const hsb = rgbToHsb(r, g, b);
-  const newBrightness = adjustHoverBrightness(hsb.b);
+  const newBrightness = adjustHoverBrightness(hsb.b, mode);
   const { r: nr, g: ng, b: nb } = hsbToRgb(hsb.h, hsb.s, newBrightness);
   return rgbToHex(nr, ng, nb);
 }
@@ -128,12 +159,10 @@ export function getHoverColor(hex: string): string {
 
 /**
  * Disabled 不做運算，統一 swap 成固定語意化 token。
- * 實際色值由 Surface/Disabled、Content/Disabled 兩個 design token 決定，
+ * 實際色值由 Container/General/Disabled、Content/General/Disabled 兩個 design token 決定，
  * 這裡只回傳 token 名稱，實際色碼交由 CSS variable / Design Token 系統解析。
  */
 export const disabledTokens = {
-  // 註：實際 Figma 檔案裡沒有獨立的 "Surface/Disabled" 變數，
-  // 容器 disabled 色是定義在 Container/General/Disabled。
   container: "var(--color-container-general-disabled)", // 對應 Figma: Container/General/Disabled
   text: "var(--color-content-general-disabled)",         // 對應 Figma: Content/General/Disabled
 } as const;
@@ -141,8 +170,9 @@ export const disabledTokens = {
 // ---------- 使用範例 ----------
 //
 // // Hover（建議 build time 產出，或元件動態算色時 runtime 呼叫）
-// const primaryDefault = "#0047AB";
-// const primaryHover = getHoverColor(primaryDefault); // -> 自動依規則算出
+// const primaryDefault = "#0044AD";
+// const primaryHoverLight = getHoverColor(primaryDefault, "light"); // -> "#003A94"
+// const primaryHoverDark  = getHoverColor(primaryDefault, "dark");  // -> Dark Mode 規則另外運算
 //
 // // Disabled（直接 swap token，不需運算）
 // button.style.backgroundColor = disabledTokens.container;

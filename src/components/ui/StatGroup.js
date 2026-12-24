@@ -3,7 +3,7 @@ import { html } from '../../lib/preact.js';
 
 /**
  * <StatGroup items=${[
- *   { label: '預估庫存可借貸', value: '100', unit: '萬', highlight: true },   ← highlight：橘色強調
+ *   { label: '預估庫存可借貸', value: '100', unit: '萬', highlight: true },   ← highlight：Caution 色強調（Guideline 已移除 Warning 橘）
  *   { label: '預估每日利息', value: '178', unit: 'TWD' },
  * ]} />
  * 單位是中文時用 t- 樣式、英文時用 n- 樣式（自動判斷）

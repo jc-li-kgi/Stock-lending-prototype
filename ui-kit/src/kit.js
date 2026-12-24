@@ -6,6 +6,7 @@ import { useReducer, useEffect } from './lib/preact.js';
 export const COPY = {
   common: {
     notAvailable: '此功能未開放於本次測試', // 未實作的按鈕（底部導覽、頁首分享）
+    productName: '股票借貸專區',            // ProductHeader 頁首文字
     gotIt: '我知道了',                      // Dialog 預設按鈕
     expand: '展開明細',                     // ExpandButton
     collapse: '收闔明細',

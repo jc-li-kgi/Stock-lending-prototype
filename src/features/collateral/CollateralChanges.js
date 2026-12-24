@@ -42,7 +42,7 @@ export function CollateralChanges({ query }) {
               cells=${[
                 html`
                   <p class="n-body-regular c-primary">${day}</p>
-                  <p class=${'t-body-regular ' + (r.status === '失敗' ? 'c-negative' : 'c-primary')}>${c.status(r)}</p>
+                  <p class=${'t-body-regular ' + (r.status === '失敗' ? 'c-caution' : 'c-primary')}>${c.status(r)}</p>
                 `,
                 html`
                   <p class="t-body-regular c-primary">${r.type}</p>

@@ -2,7 +2,7 @@
 import { html } from '../../lib/preact.js';
 
 /**
- * <Tag variant="warning">即將到期</Tag>   外框橘紅（Guideline：Content/Tag/Warning）
+ * <Tag variant="warning">即將到期</Tag>   外框紅（Guideline：Content/Tag/Caution；Warning 已移除）
  * <Tag>撥款中</Tag>                       淺藍底（Guideline：Container/General/Active-Secondary）
  * <Tag variant="info">經驗一</Tag>         外框淺藍（Figma：Graphic/Blue/70 框、Blue/90 字）
  * <Tag variant="highlight">借款</Tag>      外框＋字都是 Content/Tag/Highlight（對帳單卡片）
